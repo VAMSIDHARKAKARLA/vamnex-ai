@@ -1,0 +1,32 @@
+
+{
+  "id": "./",
+  "name": "VAMNEX AI",
+  "short_name": "VAMNEX",
+  "description": "VAMNEX AI - Your Personal AI Assistant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#030817",
+  "theme_color": "#071A55",
+  "categories": [
+    "productivity",
+    "utilities",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "./kkr-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./kkr-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
