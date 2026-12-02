@@ -147,10 +147,15 @@ button{cursor:pointer}
   display:grid;place-items:center;background:var(--panel2);
   font-size:13px;font-weight:750;
 }
-.message.user .msg-avatar{background:#244c77;color:white;order:2}
+.message > div:not(.msg-avatar){
+  flex:0 1 auto;
+  width:max-content;
+  max-width:calc(100% - 44px);
+  min-width:0;
+}
 .bubble{
   display:block;
-  width:fit-content;
+  width:100%;
   max-width:100%;
   min-width:0;
   padding:12px 15px;
