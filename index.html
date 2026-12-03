@@ -1,462 +1,121 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<meta name="description" content="VAMNEX AI - Your personal AI assistant">
+<meta name="description" content="VAMNEX AI — a personal assistant for ideas, learning, work and everyday life.">
 <title>VAMNEX AI</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="kkr-logo.png">
-
 <style>
-:root {
-  --bg:#080d19;
-  --panel:#0e1626;
-  --panel2:#121d30;
-  --text:#edf3ff;
-  --muted:#91a0b8;
-  --border:rgba(148,170,205,.14);
-  --accent:#54baff;
-  --accent2:#8277ff;
-  --user:#172b46;
-  --shadow:0 15px 45px rgba(0,0,0,.22);
-}
-body.light {
-  --bg:#f4f7fc;
-  --panel:#ffffff;
-  --panel2:#edf2fa;
-  --text:#17243a;
-  --muted:#65748c;
-  --border:rgba(40,65,100,.13);
-  --user:#e2edff;
-  --shadow:0 12px 35px rgba(30,55,90,.08);
-}
-*{box-sizing:border-box}
-body {
-  margin:0;
-  height:100dvh;
-  overflow:hidden;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
-}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.app{height:100dvh;display:flex;overflow:hidden}
-.sidebar{
-  width:285px;flex-shrink:0;background:var(--panel);
-  border-right:1px solid var(--border);
-  display:flex;flex-direction:column;padding:20px 15px;
-  transition:transform .25s ease;
-  z-index:5;
-}
-.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 24px}
-.logo{width:43px;height:43px;object-fit:contain;border-radius:13px}
-.brand-name{font-size:19px;font-weight:750;letter-spacing:.4px}
-.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
-.new-chat{
-  display:flex;align-items:center;gap:10px;width:100%;
-  padding:13px 14px;border:1px solid var(--border);
-  border-radius:12px;background:var(--panel2);color:var(--text);
-  font-weight:650;text-align:left;
-}
-.new-chat:hover,.tool:hover,.history-item:hover{background:var(--panel2)}
-.side-label{
-  color:var(--muted);font-size:11px;font-weight:700;
-  letter-spacing:1.2px;margin:27px 9px 10px;
-}
-.history{flex:1;overflow:auto}
-.history-item{
-  display:flex;align-items:center;gap:9px;padding:11px 10px;
-  border-radius:9px;color:var(--muted);font-size:13px;
-  cursor:pointer;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;
-}
-.history-item.active{background:var(--panel2);color:var(--text)}
-.side-bottom{border-top:1px solid var(--border);padding-top:13px}
-.tool{
-  width:100%;padding:11px 10px;background:transparent;
-  color:var(--muted);border:0;border-radius:9px;
-  text-align:left;display:flex;align-items:center;gap:11px;
-  font-size:13px;
-}
-.profile{
-  display:flex;align-items:center;gap:10px;
-  padding:14px 8px 3px;margin-top:5px;
-}
-.avatar{
-  width:34px;height:34px;border-radius:50%;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:#06111e;font-weight:800;
-}
-.profile small{display:block;color:var(--muted);margin-top:3px}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{
-  height:67px;flex-shrink:0;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;
-}
-.top-left{display:flex;align-items:center;gap:12px}
-.mobile-logo{display:none;width:34px;height:34px;object-fit:contain}
-.top-title{font-size:14px;font-weight:700}
-.top-right{display:flex;gap:8px}
-.icon-btn{
-  width:38px;height:38px;border-radius:10px;
-  border:1px solid var(--border);background:var(--panel);
-  color:var(--text);font-size:17px;
-}
-.icon-btn:hover{background:var(--panel2)}
-.chat-area{
-  flex:1;overflow-y:auto;scroll-behavior:smooth;
-  padding:30px 18px 25px;
-}
-.chat-content{width:100%;max-width:850px;min-width:0;margin:0 auto;min-height:100%}
-.welcome{
-  min-height:65vh;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;text-align:center;
-  padding:25px 10px;
-}
-.welcome-logo{
-  width:76px;height:76px;object-fit:contain;
-  margin-bottom:23px;border-radius:20px;
-}
-.welcome h1{font-size:clamp(27px,5vw,39px);margin:0 0 12px;letter-spacing:-1.2px}
-.gradient{
-  background:linear-gradient(100deg,#5bc4ff,#8c83ff);
-  color:transparent;background-clip:text;
-}
-.welcome p{color:var(--muted);font-size:15px;line-height:1.7;max-width:480px;margin:0}
-.suggestions{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:11px;width:min(100%,610px);margin-top:35px;
-}
-.suggestion{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:15px;text-align:left;
-  color:var(--text);font-size:13px;line-height:1.5;
-}
-.suggestion:hover{border-color:var(--accent)}
-.suggestion strong{display:block;margin-bottom:5px}
-.message{display:flex;gap:13px;width:100%;min-width:0;margin:22px 0;align-items:flex-start}
-.message.user{justify-content:flex-end}
-.msg-avatar{
-  width:31px;height:31px;flex-shrink:0;border-radius:10px;
-  display:grid;place-items:center;background:var(--panel2);
-  font-size:13px;font-weight:750;
-}
-.message > div:not(.msg-avatar){
-  flex:0 1 auto;
-  width:max-content;
-  max-width:calc(100% - 44px);
-  min-width:0;
-}
-.bubble{
-  display:block;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  padding:12px 15px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:var(--panel);
-  font-size:14px;
-  line-height:1.7;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  word-break:normal;
-  box-sizing:border-box;
-}
-.message.user .bubble{background:var(--user)}
-.bubble pre{
-  overflow-x:auto;padding:13px;background:#070c15;
-  color:#dceaff;border-radius:9px;
-}
-.bubble code{font-family:ui-monospace,monospace}
-.bubble img{max-width:100%;border-radius:10px}
-.msg-actions{display:flex;gap:7px;margin-top:9px}
-.msg-actions button{
-  border:0;background:transparent;color:var(--muted);
-  font-size:12px;padding:4px 6px;
-}
-.msg-actions button:hover{color:var(--accent)}
-.typing{color:var(--muted);font-size:13px;padding:12px}
-.composer-wrap{
-  flex-shrink:0;padding:12px 18px 17px;
-  background:linear-gradient(transparent,var(--bg) 25%);
-}
-.composer{max-width:850px;margin:auto}
-.input-box{
-  width:100%;
-  min-width:0;
-  box-sizing:border-box;
-  border:1px solid var(--border);
-  background:var(--panel);
-  border-radius:16px;
-  padding:9px 12px 8px;
-  box-shadow:var(--shadow);
-}
-.input-box:focus-within{border-color:rgba(84,186,255,.55)}
-#messageInput{
-  display:block;
-  width:100%;
-  min-width:0;
-  max-width:100%;
-  height:34px;
-  min-height:34px;
-  max-height:120px;
-  resize:none;
-  overflow-y:auto;
-  white-space:pre-wrap;
-  overflow-wrap:break-word;
-  word-break:normal;
-  background:transparent;
-  border:0;
-  outline:0;
-  color:var(--text);
-  font-size:15px;
-  line-height:1.5;
-  padding:7px 4px;
-  box-sizing:border-box;
-}
-#messageInput::placeholder{color:var(--muted)}
-.composer-bottom{display:flex;align-items:center;justify-content:space-between}
-.composer-tools{display:flex;gap:6px}
-.composer-btn{
-  width:35px;height:35px;border-radius:10px;
-  border:0;background:transparent;color:var(--muted);font-size:17px;
-}
-.composer-btn:hover{background:var(--panel2);color:var(--text)}
-.send-btn{
-  width:38px;height:38px;border:0;border-radius:12px;
-  background:linear-gradient(135deg,#56bdff,#7778ff);
-  color:#06111e;font-size:18px;font-weight:800;
-}
-.send-btn:disabled{opacity:.45;cursor:not-allowed}
-#fileInput{display:none}
-.file-preview{font-size:12px;color:var(--accent);padding:4px 5px;display:none}
-.footer-note{text-align:center;font-size:10px;color:var(--muted);margin-top:10px}
-.overlay{display:none}
-.modal-backdrop{
-  display:none;position:fixed;inset:0;background:#0009;
-  z-index:20;align-items:center;justify-content:center;padding:18px;
-}
-.modal{
-  width:min(100%,430px);background:var(--panel);
-  border:1px solid var(--border);border-radius:18px;
-  padding:22px;box-shadow:var(--shadow);
-}
-.modal h2{font-size:19px;margin:0 0 18px}
-.modal label{display:block;color:var(--muted);font-size:12px;margin:14px 0 7px}
-.modal input{
-  width:100%;padding:12px;border:1px solid var(--border);
-  border-radius:10px;background:var(--bg);color:var(--text);
-}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-.modal-actions button{
-  padding:10px 14px;border-radius:9px;border:1px solid var(--border);
-  background:var(--panel2);color:var(--text);
-}
-.modal-actions .primary{background:var(--accent);color:#06111e;border:0;font-weight:700}
-.toast{
-  position:fixed;bottom:95px;left:50%;transform:translateX(-50%);
-  background:var(--panel2);border:1px solid var(--border);
-  border-radius:10px;padding:10px 15px;font-size:12px;
-  display:none;z-index:30;
-}
-@media(max-width:760px){
-  .sidebar{
-    position:fixed;left:0;top:0;bottom:0;
-    transform:translateX(-105%);width:285px;
-    box-shadow:var(--shadow);
-  }
-  .sidebar.open{transform:translateX(0)}
-  .overlay{
-    position:fixed;inset:0;background:#0008;z-index:4;
-  }
-  .overlay.show{display:block}
-  .mobile-logo{display:block}
-  .topbar{height:59px;padding:0 13px}
-  .chat-area{padding:15px 12px}
-  .composer-wrap{padding:8px 10px 12px}
-  .suggestions{grid-template-columns:1fr;gap:8px;margin-top:25px}
-  .suggestion{padding:12px}
-  .welcome{min-height:60vh}
-  .bubble{max-width:88%;font-size:13.5px}
-}
-  input[type="file"] {
-  display: none !important;
-  }
+:root{--bg:#080d19;--panel:#0e1626;--panel2:#141f32;--text:#edf3ff;--muted:#91a0b8;--border:rgba(148,170,205,.15);--accent:#58bdff;--accent2:#887dff;--user:#1b2e4b;--shadow:0 15px 45px rgba(0,0,0,.22)}
+body.light{--bg:#f5f7fb;--panel:#fff;--panel2:#edf2f9;--text:#17243a;--muted:#687790;--border:rgba(40,65,100,.14);--user:#e5efff;--shadow:0 12px 35px rgba(30,55,90,.08)}
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{height:100dvh;display:flex;overflow:hidden}.sidebar{width:285px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;z-index:5;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 8px 21px}.logo{width:43px;height:43px;object-fit:contain;border-radius:13px}.brand-name{font-size:18px;font-weight:760;letter-spacing:.35px}.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.new-chat{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);color:var(--text);font-weight:650;text-align:left}.new-chat:hover,.tool:hover,.history-item:hover{background:var(--panel2)}
+.history-heading{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:1px;margin:23px 8px 9px}
+.search-wrap{position:relative;margin:0 2px 9px}.search-wrap span{position:absolute;left:11px;top:9px;color:var(--muted)}.history-search{width:100%;padding:9px 10px 9px 32px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);outline:0;font-size:12px}.history-search:focus{border-color:var(--accent)}
+.history{flex:1;overflow:auto;min-height:70px}.history-item{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;color:var(--muted);font-size:13px;cursor:pointer;min-width:0;user-select:none;position:relative}.history-item.active{background:var(--panel2);color:var(--text)}.history-item .history-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.history-item .history-more{border:0;background:transparent;color:var(--muted);padding:2px 5px;border-radius:5px;opacity:.65}.history-item .history-more:hover{background:var(--bg);opacity:1}
+.side-bottom{border-top:1px solid var(--border);padding-top:11px}.tool{width:100%;padding:10px;background:transparent;color:var(--muted);border:0;border-radius:9px;text-align:left;display:flex;align-items:center;gap:11px;font-size:13px}.profile{display:flex;align-items:center;gap:10px;padding:13px 8px 2px}.avatar{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06111e;font-weight:800}.profile small{display:block;color:var(--muted);margin-top:3px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.topbar{height:65px;flex-shrink:0;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px}.top-left{display:flex;align-items:center;gap:11px}.mobile-logo{display:none;width:34px;height:34px;object-fit:contain}.top-title{font-size:14px;font-weight:720}.top-right{display:flex;gap:8px}.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:17px}.icon-btn:hover{background:var(--panel2)}
+.chat-area{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:28px 18px 24px}.chat-content{width:100%;max-width:820px;min-width:0;margin:0 auto;min-height:100%}
+.welcome{min-height:64vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 10px}.welcome-logo{width:69px;height:69px;object-fit:contain;margin-bottom:19px;border-radius:19px}.welcome h1{font-size:clamp(27px,5vw,37px);margin:0 0 10px;letter-spacing:-1px}.gradient{background:linear-gradient(100deg,#5bc4ff,#9588ff);color:transparent;background-clip:text}.welcome p{color:var(--muted);font-size:14px;line-height:1.7;max-width:530px;margin:0}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,650px);margin-top:29px}.suggestion{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:13px;text-align:left;color:var(--text);font-size:12.5px;line-height:1.5;transition:border-color .2s,transform .2s}.suggestion:hover{border-color:var(--accent);transform:translateY(-1px)}.suggestion strong{display:block;margin-bottom:4px;font-size:13px}.welcome-note{font-size:11px;color:var(--muted);margin-top:16px}
+.message{display:flex;gap:12px;width:100%;min-width:0;margin:23px 0;align-items:flex-start}.message.user{justify-content:flex-end}.msg-avatar{width:31px;height:31px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-size:12px;font-weight:750}.message>div:not(.msg-avatar){flex:0 1 auto;width:max-content;max-width:calc(100% - 43px);min-width:0}.bubble{display:block;width:100%;max-width:100%;min-width:0;padding:12px 15px;border:1px solid var(--border);border-radius:15px;background:var(--panel);font-size:14px;line-height:1.72;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}.message.user .bubble{background:var(--user);border-color:rgba(120,165,220,.15)}.bubble pre{overflow-x:auto;padding:12px;background:#070c15;color:#dceaff;border-radius:9px}.bubble code{font-family:ui-monospace,monospace}.msg-actions{display:flex;gap:7px;margin-top:7px}.msg-actions button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:4px 6px}.msg-actions button:hover{color:var(--accent)}.typing{color:var(--muted);font-size:13px;padding:12px}
+.composer-wrap{flex-shrink:0;padding:10px 18px 15px;background:linear-gradient(transparent,var(--bg) 25%)}.composer{max-width:820px;margin:auto}.input-box{width:100%;min-width:0;border:1px solid var(--border);background:var(--panel);border-radius:18px;padding:9px 12px 8px;box-shadow:var(--shadow)}.input-box:focus-within{border-color:rgba(84,186,255,.5)}
+#messageInput{display:block;width:100%;min-width:0;height:32px;min-height:32px;max-height:150px;resize:none;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;background:transparent;border:0;outline:0;color:var(--text);font-size:15px;line-height:1.5;padding:6px 4px}#messageInput::placeholder{color:var(--muted)}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between}.composer-tools{display:flex;gap:5px}.composer-btn{width:35px;height:35px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-size:18px}.composer-btn:hover{background:var(--panel2);color:var(--text)}.send-btn{width:38px;height:38px;border:0;border-radius:13px;background:linear-gradient(135deg,#56bdff,#8278ff);color:#06111e;font-size:19px;font-weight:800}.send-btn:disabled{opacity:.45;cursor:not-allowed}#fileInput,#cameraInput{display:none}.file-preview{font-size:12px;color:var(--accent);padding:4px 5px;display:none}.footer-note{text-align:center;font-size:10px;color:var(--muted);margin-top:9px}
+.overlay{display:none}.modal-backdrop{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:18px}.modal{width:min(100%,450px);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:21px;box-shadow:var(--shadow)}.modal h2{font-size:19px;margin:0 0 16px}.modal label{display:block;color:var(--muted);font-size:12px;margin:13px 0 6px}.modal input,.modal select{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:0}.modal p{font-size:11px;color:var(--muted);line-height:1.6}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:19px}.modal-actions button,.menu-pop button{padding:9px 13px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text)}.modal-actions .primary{background:var(--accent);color:#06111e;border:0;font-weight:700}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 15px;font-size:12px;display:none;z-index:30;max-width:90vw}
+.menu-pop{position:fixed;z-index:25;display:none;min-width:155px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}.menu-pop button{width:100%;text-align:left;border:0;background:transparent;font-size:13px}.menu-pop button:hover{background:var(--panel2)}.menu-pop button.delete{color:#ff8585}
+@media(max-width:760px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);width:285px;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.overlay{position:fixed;inset:0;background:#0008;z-index:4}.overlay.show{display:block}.mobile-logo{display:block}.topbar{height:58px;padding:0 12px}.chat-area{padding:14px 12px}.composer-wrap{padding:8px 10px 11px}.suggestions{grid-template-columns:1fr;gap:8px;margin-top:22px}.suggestion{padding:11px}.welcome{min-height:58vh}.bubble{font-size:13.5px}.message{margin:19px 0}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
   <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <img class="logo" src="kkr-logo.png" alt="KKR logo">
-      <div>
-        <div class="brand-name">VAMNEX AI</div>
-        <div class="brand-sub">Your intelligent assistant</div>
-      </div>
-    </div>
-
+    <div class="brand"><img class="logo" src="kkr-logo.png" alt="VAMNEX logo"><div><div class="brand-name">VAMNEX AI</div><div class="brand-sub">Your personal AI space</div></div></div>
     <button class="new-chat" id="newChat">＋ New chat</button>
-
-    <div class="side-label">YOUR CONVERSATIONS</div>
+    <div class="history-heading"><span>RECENT CHATS</span></div>
+    <div class="search-wrap"><span>⌕</span><input class="history-search" id="historySearch" type="search" placeholder="Search conversations..."></div>
     <div class="history" id="history"></div>
-
     <div class="side-bottom">
       <button class="tool" id="themeButton">◐ <span>Appearance</span></button>
       <button class="tool" id="exportButton">⇩ <span>Export conversation</span></button>
-      <button class="tool" id="settingsButton">⚙ <span>Settings</span></button>
-      <div class="profile">
-        <div class="avatar">V</div>
-        <div><strong style="font-size:13px">Personal workspace</strong><small>VAMNEX AI</small></div>
-      </div>
+      <button class="tool" id="settingsButton">⚙ <span>Settings & voice</span></button>
+      <div class="profile"><div class="avatar">V</div><div><strong style="font-size:13px">Personal workspace</strong><small>VAMNEX AI</small></div></div>
     </div>
   </aside>
-
   <div class="overlay" id="overlay"></div>
-
   <main class="main">
-    <header class="topbar">
-      <div class="top-left">
-        <button class="icon-btn" id="menuButton" aria-label="Open menu">☰</button>
-        <img class="mobile-logo" src="kkr-logo.png" alt="KKR logo">
-        <div class="top-title">VAMNEX AI</div>
-      </div>
-      <div class="top-right">
-        <button class="icon-btn" id="newChatTop" title="New chat">＋</button>
-        <button class="icon-btn" id="themeTop" title="Change theme">◐</button>
-      </div>
-    </header>
-
-    <section class="chat-area" id="chatArea">
-      <div class="chat-content" id="chatContent"></div>
-    </section>
-
-    <div class="composer-wrap">
-      <div class="composer">
-        <div class="input-box">
-          <div class="file-preview" id="filePreview"></div>
-          <textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea>
-          <div class="composer-bottom">
-            <div class="composer-tools">
-              <button class="composer-btn" id="attachButton" title="Attach image or document">＋</button>
-              <button class="composer-btn" id="cameraButton" title="Take a photo">▣</button>
-              <button class="composer-btn" id="voiceButton" title="Voice input">🎙</button>
-            </div>
-            <button class="send-btn" id="sendButton" title="Send message">↑</button>
-          </div>
-        </div>
-        <div class="footer-note">An AI assistant for learning, work and everyday tasks.</div>
-      </div>
-      <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx">
-      <input type="file" id="cameraInput" accept="image/*" capture="environment">
-    </div>
+    <header class="topbar"><div class="top-left"><button class="icon-btn" id="menuButton" aria-label="Open menu">☰</button><img class="mobile-logo" src="kkr-logo.png" alt="VAMNEX logo"><div class="top-title">VAMNEX AI</div></div><div class="top-right"><button class="icon-btn" id="newChatTop" title="New chat">＋</button><button class="icon-btn" id="themeTop" title="Change theme">◐</button></div></header>
+    <section class="chat-area" id="chatArea"><div class="chat-content" id="chatContent"></div></section>
+    <div class="composer-wrap"><div class="composer"><div class="input-box"><div class="file-preview" id="filePreview"></div><textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea><div class="composer-bottom"><div class="composer-tools"><button class="composer-btn" id="attachButton" title="Attach image or document">＋</button><button class="composer-btn" id="cameraButton" title="Take a photo">▣</button><button class="composer-btn" id="voiceButton" title="Speak your message">🎙</button></div><button class="send-btn" id="sendButton" title="Send message">↑</button></div></div><div class="footer-note">VAMNEX AI can help with ideas, learning, work and everyday questions.</div></div><input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx"><input type="file" id="cameraInput" accept="image/*" capture="environment"></div>
   </main>
 </div>
-
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal">
-    <h2>Settings</h2>
-    <label for="apiEndpoint">AI backend URL (Cloudflare Worker)</label>
-    <input id="apiEndpoint" type="url" placeholder="https://your-worker.workers.dev">
-    <p style="font-size:11px;color:var(--muted);line-height:1.6">
-      Enter your deployed Worker URL. Keep your OpenAI API key inside Cloudflare Worker secrets, never in this page.
-    </p>
-    <div class="modal-actions">
-      <button id="closeSettings">Cancel</button>
-      <button class="primary" id="saveSettings">Save settings</button>
-    </div>
-  </div>
-</div>
-
+<div class="modal-backdrop" id="settingsModal"><div class="modal"><h2>Settings</h2><label for="apiEndpoint">AI backend URL (Cloudflare Worker)</label><input id="apiEndpoint" type="url" placeholder="https://your-worker.workers.dev"><label for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="auto">Auto / browser default</option><option value="en-IN">English (India)</option><option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="ur-IN">Urdu</option><option value="en-US">English (US)</option></select><label><input id="speakReplies" type="checkbox" style="width:auto;vertical-align:middle;margin-right:7px"> Read AI replies aloud</label><p>Voice recognition and speech playback depend on browser and device language support. Choose the language you plan to speak. For automatic language matching, your Worker must also follow the language instruction sent with each request.</p><p>Keep your OpenAI API key inside Cloudflare Worker secrets, never in this page.</p><div class="modal-actions"><button id="closeSettings">Cancel</button><button class="primary" id="saveSettings">Save settings</button></div></div></div>
+<div class="menu-pop" id="historyMenu"><button id="renameChat">Rename conversation</button><button class="delete" id="deleteChat">Delete conversation</button></div>
 <div class="toast" id="toast"></div>
-
 <script>
-const $ = id => document.getElementById(id);
+  const $=id=>document.getElementById(id);
+const STORAGE_KEY="vamnex_conversations_v1",ENDPOINT_KEY="vamnex_worker_endpoint",THEME_KEY="vamnex_theme";
+let conversations=[];try{conversations=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(conversations))conversations=[]}catch{conversations=[]}
+let currentId=null,selectedFile=null,busy=false,controller=null,menuChatId=null,longPressTimer=null,longPressTriggered=false;
 
-const STORAGE_KEY = "vamnex_conversations_v1";
-const ENDPOINT_KEY = "vamnex_worker_endpoint";
-const THEME_KEY = "vamnex_theme";
+const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, a capable, friendly and professional general-purpose AI assistant. You can help with technology, education, programming, languages, writing, business ideas, marketing, current affairs, travel, places, productivity, creativity and everyday questions. Answer the exact question the user asked. Keep simple questions short and direct, usually 1-3 sentences. Do not add long introductions, unnecessary headings, repeated conclusions or unrelated advice. Expand only when the user asks for detail, examples, steps or a complete explanation. Use clear, natural, common professional words. Match the user's language: if they write or speak Telugu, answer in Telugu; if Tamil, answer in Tamil; otherwise follow their language. If the user asks for a specific language, use it. Be honest about uncertainty and current information.`;
 
-let conversations = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-let currentId = null;
-let selectedFile = null;
-let busy = false;
-let lastUserMessage = "";
-let controller = null;
-
-function saveConversations(){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
-}
-
-function currentConversation(){
-  return conversations.find(c=>c.id===currentId);
-}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations))}
+function chatNow(){return conversations.find(c=>c.id===currentId)}
 
 function createChat(){
-  const chat = {
-    id:Date.now().toString(),
-    title:"New conversation",
-    messages:[],
-    updated:Date.now()
-  };
-  conversations.unshift(chat);
-  currentId=chat.id;
-  saveConversations();
-  render();
-  $("messageInput").focus();
-  closeSidebar();
+  const c={id:Date.now().toString(),title:"New chat",messages:[],updated:Date.now()};
+  conversations.unshift(c);currentId=c.id;save();render();
+  $("messageInput").focus();closeSidebar();
 }
 
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function formatText(text){
-  let safe=escapeHTML(text);
-  safe=safe.replace(/```([\s\S]*?)```/g,(_,code)=>
-    "<pre><code>"+code.trim()+"</code></pre>");
-  safe=safe.replace(/`([^`]+)`/g,"<code>$1</code>");
-  safe=safe.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
-  safe=safe.replace(/\*(.*?)\*/g,"<em>$1</em>");
-  safe=safe.replace(/\n/g,"<br>");
-  return safe;
+function formatText(t){
+  let s=esc(t);
+  s=s.replace(/```([\s\S]*?)```/g,(_,c)=>"<pre><code>"+c.trim()+"</code></pre>");
+  s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
+  s=s.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/\*(.*?)\*/g,"<em>$1</em>");
+  return s.replace(/\n/g,"<br>");
 }
 
-function renderWelcome(){
-  return `
-    <div class="welcome">
-      <img class="welcome-logo" src="kkr-logo.png" alt="KKR logo">
-      <h1>Welcome to <span class="gradient">VAMNEX AI</span></h1>
-      <p>Your personal AI assistant for learning, problem-solving, work and everyday ideas.</p>
-      <div class="suggestions">
-        <button class="suggestion" data-prompt="Teach me computer networking from beginner level with practical examples."><strong>🌐 Learn networking</strong>Understand technical concepts step by step.</button>
-        <button class="suggestion" data-prompt="Help me prepare for a NOC Engineer interview with questions and answers."><strong>💼 Career preparation</strong>Practice interview questions and answers.</button>
-        <button class="suggestion" data-prompt="Explain this topic in simple English and Telugu with practical examples."><strong>📚 Learn anything</strong>Get simple, clear explanations.</button>
-        <button class="suggestion" data-prompt="Help me write a professional incident update for my team."><strong>✍️ Writing assistant</strong>Improve your workplace communication.</button>
-      </div>
-    </div>`;
+function welcome(){
+return `<div class="welcome">
+<img class="welcome-logo" src="kkr-logo.png" alt="VAMNEX AI">
+<h1>What can we <span class="gradient">explore today?</span></h1>
+<p>Ask anything. Get clear answers, useful ideas and practical help — from everyday questions to deeper learning.</p>
+<div class="suggestions">
+<button class="suggestion" data-prompt="Explain a new technology in simple words."><strong>✦ Explore technology</strong>Discover tech, AI, science and digital trends.</button>
+<button class="suggestion" data-prompt="Teach me a useful new skill with a practical example."><strong>▤ Learn something new</strong>Build skills, languages and knowledge.</button>
+<button class="suggestion" data-prompt="Give me three practical business ideas for a small budget."><strong>◇ Grow an idea</strong>Business, marketing and creative thinking.</button>
+<button class="suggestion" data-prompt="Help me plan my day and prioritize my tasks."><strong>◷ Everyday productivity</strong>Plan, organize and solve daily tasks.</button>
+<button class="suggestion" data-prompt="Summarize the most important current news today. If you do not have live news access, tell me clearly."><strong>◎ News & research</strong>Understand topics and stay informed.</button>
+<button class="suggestion" data-prompt="Help me write a clear and professional message for work."><strong>✎ Writing & communication</strong>Make messages, documents and ideas clearer.</button>
+</div>
+<div class="welcome-note">One question at a time. Simple when you need simple, detailed when you ask for detail.</div>
+</div>`;
 }
 
 function render(){
   renderHistory();
-  const chat=currentConversation();
-  if(!chat || !chat.messages.length){
-    $("chatContent").innerHTML=renderWelcome();
-    $("chatContent").querySelectorAll("[data-prompt]").forEach(btn=>{
-      btn.addEventListener("click",()=>sendMessage(btn.dataset.prompt));
+  const c=chatNow();
+
+  if(!c||!c.messages.length){
+    $("chatContent").innerHTML=welcome();
+    $("chatContent").querySelectorAll("[data-prompt]").forEach(b=>{
+      b.addEventListener("click",()=>sendMessage(b.dataset.prompt));
     });
   }else{
-    $("chatContent").innerHTML=chat.messages.map((m,i)=>`
+    $("chatContent").innerHTML=c.messages.map((m,i)=>`
       <div class="message ${m.role==="user"?"user":"assistant"}">
         <div class="msg-avatar">${m.role==="user"?"V":"AI"}</div>
         <div>
@@ -464,41 +123,131 @@ function render(){
           ${m.role==="assistant"?`
             <div class="msg-actions">
               <button data-copy="${i}">Copy</button>
+              <button data-speak="${i}">Read aloud</button>
               <button data-regenerate="${i}">Regenerate</button>
             </div>`:""}
         </div>
       </div>`).join("");
-    $("chatContent").querySelectorAll("[data-copy]").forEach(btn=>{
-      btn.addEventListener("click",()=>{
-        const m=chat.messages[Number(btn.dataset.copy)];
-        navigator.clipboard.writeText(m.content).then(()=>toast("Copied to clipboard"));
+
+    $("chatContent").querySelectorAll("[data-copy]").forEach(b=>{
+      b.addEventListener("click",()=>{
+        const m=c.messages[+b.dataset.copy];
+        navigator.clipboard?.writeText(m.content).then(()=>toast("Copied"));
       });
     });
-    $("chatContent").querySelectorAll("[data-regenerate]").forEach(btn=>{
-      btn.addEventListener("click",()=>regenerate());
+
+    $("chatContent").querySelectorAll("[data-speak]").forEach(b=>{
+      b.addEventListener("click",()=>speak(c.messages[+b.dataset.speak].content));
+    });
+
+    $("chatContent").querySelectorAll("[data-regenerate]").forEach(b=>{
+      b.addEventListener("click",regenerate);
     });
   }
   $("chatArea").scrollTop=$("chatArea").scrollHeight;
 }
 
 function renderHistory(){
-  $("history").innerHTML=conversations.map(c=>`
-    <div class="history-item ${c.id===currentId?"active":""}" data-id="${c.id}">
-      <span>▤</span><span style="overflow:hidden;text-overflow:ellipsis">${escapeHTML(c.title)}</span>
-    </div>`).join("");
-  $("history").querySelectorAll("[data-id]").forEach(el=>{
-    el.addEventListener("click",()=>{
-      currentId=el.dataset.id;
-      render();
-      closeSidebar();
+  const q=$("historySearch").value.trim().toLowerCase();
+
+  const filtered=conversations.filter(c=>
+    !q||c.title.toLowerCase().includes(q)||
+    c.messages.some(m=>m.content.toLowerCase().includes(q))
+  );
+
+  $("history").innerHTML=filtered.map(c=>`
+    <div class="history-item ${c.id===currentId?"active":""}" data-id="${esc(c.id)}" title="Long-press or right-click for options">
+      <span>▤</span>
+      <span class="history-title">${esc(c.title)}</span>
+      <button class="history-more" data-menu="${esc(c.id)}" aria-label="Conversation options">⋯</button>
+    </div>`).join("")||
+    `<div style="padding:12px;color:var(--muted);font-size:12px">${q?"No matching conversations.":"Your conversations will appear here."}</div>`;
+
+  $("history").querySelectorAll(".history-item").forEach(el=>{
+    const id=el.dataset.id;
+
+    el.addEventListener("click",e=>{
+      if(e.target.closest("[data-menu]"))return;
+      if(longPressTriggered){longPressTriggered=false;return}
+      currentId=id;render();closeSidebar();
+    });
+
+    el.addEventListener("contextmenu",e=>{
+      e.preventDefault();showHistoryMenu(id,e.clientX,e.clientY);
+    });
+
+    el.addEventListener("touchstart",e=>{
+      longPressTriggered=false;
+      longPressTimer=setTimeout(()=>{
+        longPressTriggered=true;
+        const t=e.touches[0];
+        showHistoryMenu(id,t.clientX,t.clientY);
+      },600);
+    },{passive:true});
+
+    ["touchend","touchmove","touchcancel"].forEach(ev=>
+      el.addEventListener(ev,()=>clearTimeout(longPressTimer))
+    );
+  });
+
+  $("history").querySelectorAll("[data-menu]").forEach(b=>{
+    b.addEventListener("click",e=>{
+      e.stopPropagation();
+      const r=b.getBoundingClientRect();
+      showHistoryMenu(b.dataset.menu,r.right,r.bottom);
     });
   });
 }
 
-function toast(message){
-  $("toast").textContent=message;
+function showHistoryMenu(id,x,y){
+  menuChatId=id;
+  const m=$("historyMenu");
+  m.style.display="block";
+  m.style.left=Math.min(x,window.innerWidth-175)+"px";
+  m.style.top=Math.min(y,window.innerHeight-100)+"px";
+}
+
+function hideHistoryMenu(){
+  $("historyMenu").style.display="none";
+  menuChatId=null;
+}
+
+$("renameChat").addEventListener("click",()=>{
+  const c=conversations.find(x=>x.id===menuChatId);
+  hideHistoryMenu();
+  if(!c)return;
+  const name=prompt("Enter a new conversation name:",c.title);
+  if(name&&name.trim()){
+    c.title=name.trim().slice(0,80);
+    save();renderHistory();
+  }
+});
+
+$("deleteChat").addEventListener("click",()=>{
+  const id=menuChatId;
+  hideHistoryMenu();
+  const c=conversations.find(x=>x.id===id);
+  if(!c)return;
+
+  if(!confirm(`Delete "${c.title}"? This cannot be undone.`))return;
+
+  conversations=conversations.filter(x=>x.id!==id);
+  if(currentId===id)currentId=conversations[0]?.id||null;
+  save();
+
+  if(!currentId)createChat();
+  else render();
+});
+
+document.addEventListener("click",e=>{
+  if(!$("historyMenu").contains(e.target)&&!e.target.closest("[data-menu]"))hideHistoryMenu();
+});
+
+function toast(s){
+  $("toast").textContent=s;
   $("toast").style.display="block";
-  setTimeout(()=>$("toast").style.display="none",2300);
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>$("toast").style.display="none",2300);
 }
 
 function closeSidebar(){
@@ -511,36 +260,59 @@ function toggleTheme(){
   localStorage.setItem(THEME_KEY,document.body.classList.contains("light")?"light":"dark");
 }
 
-if(localStorage.getItem(THEME_KEY)==="light"){
-  document.body.classList.add("light");
+if(localStorage.getItem(THEME_KEY)==="light")document.body.classList.add("light");
+
+function updateFile(f){
+  selectedFile=f;
+  $("filePreview").style.display=f?"block":"none";
+  $("filePreview").textContent=f?"Attached: "+f.name+" · "+Math.ceil(f.size/1024)+" KB":"";
 }
 
-function updateFile(file){
-  selectedFile=file;
-  $("filePreview").style.display=file?"block":"none";
-  $("filePreview").textContent=file?"Attached: "+file.name+" · "+Math.ceil(file.size/1024)+" KB":"";
+function speechLang(){
+  return localStorage.getItem("vamnex_voice_language")||"auto";
+}
+
+function detectSpeechLang(text){
+  if(/[\u0C00-\u0C7F]/.test(text))return"te-IN";
+  if(/[\u0B80-\u0BFF]/.test(text))return"ta-IN";
+  if(/[\u0900-\u097F]/.test(text))return"hi-IN";
+  if(/[\u0C80-\u0CFF]/.test(text))return"kn-IN";
+  if(/[\u0D00-\u0D7F]/.test(text))return"ml-IN";
+  return"en-IN";
+}
+
+function speak(text){
+  if(!("speechSynthesis"in window)){
+    toast("Speech playback is not supported in this browser.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=detectSpeechLang(text);
+  const voices=speechSynthesis.getVoices();
+  const match=voices.find(v=>v.lang.toLowerCase().startsWith(u.lang.toLowerCase().split("-")[0]));
+  if(match)u.voice=match;
+  speechSynthesis.speak(u);
 }
 
 async function sendMessage(text){
   text=(text||"").trim();
   if((!text&&!selectedFile)||busy)return;
-
   if(!currentId)createChat();
-  const chat=currentConversation();
-  const file=selectedFile;
-  selectedFile=null;
-  updateFile(null);
 
-  const displayText=text+(file?"\n[Attached: "+file.name+"]":"");
-  chat.messages.push({role:"user",content:displayText});
-  if(chat.messages.length===1){
-    chat.title=text.slice(0,38)||file.name;
-  }
-  chat.updated=Date.now();
-  lastUserMessage=text;
-  saveConversations();
+  const c=chatNow(),file=selectedFile;
+  selectedFile=null;updateFile(null);
+
+  const shown=text+(file?"\n[Attached: "+file.name+"]":"");
+  c.messages.push({role:"user",content:shown});
+
+  if(c.messages.length===1)c.title=(text||file.name).slice(0,45);
+
+  c.updated=Date.now();
+  save();
+
   $("messageInput").value="";
-  $("messageInput").style.height="48px";
+  $("messageInput").style.height="32px";
   render();
 
   busy=true;
@@ -558,21 +330,24 @@ async function sendMessage(text){
 
   try{
     const endpoint=localStorage.getItem(ENDPOINT_KEY)||"";
-    if(!endpoint){
-      throw new Error("Please add your Cloudflare Worker URL in Settings first.");
-    }
+    if(!endpoint)throw new Error("Add your Cloudflare Worker URL in Settings first.");
 
-    const messages=chat.messages
+    const langInstruction="Reply in the same language as the user's latest message. If the user asks for another language, follow that request. Keep the answer concise for simple questions and expand only when asked.";
+
+    const messages=c.messages
       .filter(m=>m.role==="user"||m.role==="assistant")
-      .slice(-20)
+      .slice(-24)
       .map(m=>({role:m.role,content:m.content}));
 
     let response;
+
     if(file){
       const form=new FormData();
       form.append("message",text);
       form.append("messages",JSON.stringify(messages));
       form.append("file",file);
+      form.append("systemPrompt",DEFAULT_SYSTEM_PROMPT+" "+langInstruction);
+
       response=await fetch(endpoint,{
         method:"POST",body:form,signal:controller.signal
       });
@@ -580,76 +355,63 @@ async function sendMessage(text){
       response=await fetch(endpoint,{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({message:text,messages}),
+        body:JSON.stringify({
+          message:text,
+          messages,
+          systemPrompt:DEFAULT_SYSTEM_PROMPT+" "+langInstruction,
+          languageMode:"match_user",
+          responseStyle:"concise_unless_detail_requested"
+        }),
         signal:controller.signal
       });
     }
 
     if(!response.ok){
-      const details=await response.text();
-      throw new Error("Server error "+response.status+": "+details.slice(0,250));
+      const d=await response.text();
+      throw new Error("Server error "+response.status+": "+d.slice(0,220));
     }
 
     const data=await response.json();
     const reply=data.reply||data.response||data.message||data.output;
-    if(typeof reply!=="string"){
-      throw new Error("The Worker response did not contain a reply. Check its response format.");
-    }
-    chat.messages.push({role:"assistant",content:reply});
-  }catch(error){
-    if(error.name==="AbortError"){
-      chat.messages.push({role:"assistant",content:"Response stopped."});
-    }else{
-      chat.messages.push({
-        role:"assistant",
-        content:"I couldn't complete that request.\n\n"+error.message+
-        "\n\nCheck your Worker URL, backend configuration and server logs."
-      });
-    }
+
+    if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
+
+    c.messages.push({role:"assistant",content:reply});
+
+    if($("speakReplies").checked)speak(reply);
+
+  }catch(e){
+    c.messages.push({
+      role:"assistant",
+      content:e.name==="AbortError"?"Response stopped.":"I couldn't complete that request.\n\n"+e.message
+    });
   }finally{
     busy=false;
     controller=null;
     $("sendButton").textContent="↑";
     $("sendButton").title="Send message";
-    saveConversations();
+    save();
     render();
   }
 }
 
 function regenerate(){
   if(busy)return;
+  const c=chatNow();
+  if(!c)return;
 
-  const chat=currentConversation();
-  if(!chat)return;
+  while(c.messages.length&&c.messages.at(-1).role==="assistant")c.messages.pop();
 
-  while(chat.messages.length &&
-        chat.messages[chat.messages.length-1].role==="assistant"){
-    chat.messages.pop();
-  }
+  const last=c.messages.at(-1);
+  if(!last||last.role!=="user")return;
 
-  const last=chat.messages[chat.messages.length-1];
-
-  if(!last || last.role!=="user")return;
-
-  const text=last.content.replace(/\n\[Attached:.*?\]$/,"");
-
-  chat.messages.pop();
-  saveConversations();
-  render();
-  sendMessage(text);
+  const t=last.content.replace(/\n\[Attached:.*?\]$/,"");
+  c.messages.pop();
+  save();render();
+  sendMessage(t);
 }
 
-function stopResponse(){
-  if(controller)controller.abort();
-}
-
-$("sendButton").addEventListener("click",()=>{
-  if(busy){
-    stopResponse();
-  }else{
-    sendMessage($("messageInput").value);
-  }
-});
+$("sendButton").addEventListener("click",()=>busy?controller?.abort():sendMessage($("messageInput").value));
 
 $("messageInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!e.shiftKey){
@@ -659,11 +421,11 @@ $("messageInput").addEventListener("keydown",e=>{
 });
 
 $("messageInput").addEventListener("input",e=>{
-  const input=e.target;
-  input.style.height="34px";
-  input.style.height=Math.min(input.scrollHeight,120)+"px";
+  e.target.style.height="32px";
+  e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";
 });
 
+$("historySearch").addEventListener("input",renderHistory);
 $("newChat").addEventListener("click",createChat);
 $("newChatTop").addEventListener("click",createChat);
 
@@ -673,123 +435,96 @@ $("menuButton").addEventListener("click",()=>{
 });
 
 $("overlay").addEventListener("click",closeSidebar);
-
 $("themeButton").addEventListener("click",toggleTheme);
 $("themeTop").addEventListener("click",toggleTheme);
 
-$("attachButton").addEventListener("click",()=>{
-  $("fileInput").click();
-});
-
-$("cameraButton").addEventListener("click",()=>{
-  $("cameraInput").click();
-});
+$("attachButton").addEventListener("click",()=>$("fileInput").click());
+$("cameraButton").addEventListener("click",()=>$("cameraInput").click());
 
 $("fileInput").addEventListener("change",e=>{
-  if(e.target.files[0]){
-    updateFile(e.target.files[0]);
-  }
+  if(e.target.files[0])updateFile(e.target.files[0]);
   e.target.value="";
 });
 
 $("cameraInput").addEventListener("change",e=>{
-  if(e.target.files[0]){
-    updateFile(e.target.files[0]);
-  }
+  if(e.target.files[0])updateFile(e.target.files[0]);
   e.target.value="";
 });
 
 $("voiceButton").addEventListener("click",()=>{
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
-  if(!SpeechRecognition){
-    toast("Voice input is not supported in this browser.");
+  if(!SR){
+    toast("Voice input is not supported in this browser. Try Chrome.");
     return;
   }
 
-  const recognition=new SpeechRecognition();
-  recognition.lang="en-IN";
-  recognition.interimResults=false;
+  const r=new SR();
+  r.lang=speechLang()==="auto"?"en-IN":speechLang();
+  r.interimResults=false;
+  r.maxAlternatives=1;
 
-  recognition.onresult=e=>{
-    $("messageInput").value +=
-      ($("messageInput").value?" ":"")+
-      e.results[0][0].transcript;
-
-    $("messageInput").dispatchEvent(
-      new Event("input")
-    );
+  r.onresult=e=>{
+    $("messageInput").value+=($("messageInput").value?" ":"")+e.results[0][0].transcript;
+    $("messageInput").dispatchEvent(new Event("input"));
   };
 
-  recognition.onerror=()=>{
-    toast("Voice input could not be started.");
-  };
-
-  recognition.start();
+  r.onerror=e=>toast("Voice input issue: "+(e.error||"please try again"));
+  r.start();
 });
 
 $("settingsButton").addEventListener("click",()=>{
-  $("apiEndpoint").value =
-    localStorage.getItem(ENDPOINT_KEY)||"";
-
+  $("apiEndpoint").value=localStorage.getItem(ENDPOINT_KEY)||"";
+  $("voiceLanguage").value=speechLang();
+  $("speakReplies").checked=localStorage.getItem("vamnex_speak_replies")==="true";
   $("settingsModal").style.display="flex";
   closeSidebar();
 });
 
-$("closeSettings").addEventListener("click",()=>{
-  $("settingsModal").style.display="none";
-});
+$("closeSettings").addEventListener("click",()=>$("settingsModal").style.display="none");
 
 $("saveSettings").addEventListener("click",()=>{
-  const url=$("apiEndpoint").value.trim();
+  const u=$("apiEndpoint").value.trim();
 
-  if(url && !/^https:\/\/.+/i.test(url)){
+  if(u&&!/^https:\/\/.+/i.test(u)){
     toast("Please enter a valid HTTPS Worker URL.");
     return;
   }
 
-  localStorage.setItem(ENDPOINT_KEY,url);
+  localStorage.setItem(ENDPOINT_KEY,u);
+  localStorage.setItem("vamnex_voice_language",$("voiceLanguage").value);
+  localStorage.setItem("vamnex_speak_replies",$("speakReplies").checked?"true":"false");
 
   $("settingsModal").style.display="none";
   toast("Settings saved.");
 });
 
 $("exportButton").addEventListener("click",()=>{
-  const chat=currentConversation();
+  const c=chatNow();
 
-  if(!chat || !chat.messages.length){
-    toast("There is no conversation to export.");
+  if(!c||!c.messages.length){
+    toast("No conversation to export.");
     return;
   }
 
-  const content=chat.messages.map(m=>
-    (m.role==="user"?"YOU":"VAMNEX AI")+
-    "\n"+m.content
+  const txt=c.messages.map(m=>
+    (m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content
   ).join("\n\n--------------------\n\n");
 
-  const blob=new Blob([content],{
-    type:"text/plain"
-  });
+  const a=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
 
-  const link=document.createElement("a");
+  a.href=url;
+  a.download="vamnex-conversation.txt";
+  a.click();
 
-  link.href=URL.createObjectURL(blob);
-  link.download="vamnex-conversation.txt";
-  link.click();
-
-  URL.revokeObjectURL(link.href);
+  URL.revokeObjectURL(url);
 });
 
-if(conversations.length){
-  currentId=conversations[0].id;
-}else{
-  createChat();
-}
+if(conversations.length)currentId=conversations[0].id;
+else createChat();
 
 render();
-
 </script>
 </body>
 </html>
