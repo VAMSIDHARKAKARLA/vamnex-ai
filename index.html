@@ -1496,6 +1496,7 @@ function responseStyleInstruction(){
   return"Adapt the response length to the user's request. Keep simple questions short and expand when asked.";
 }
 
+
 async function sendMessage(text){
   text=(text||"").trim();
 
@@ -1532,7 +1533,7 @@ async function sendMessage(text){
   controller=new AbortController();
 
   try{
-    const endpoint=localStorage.getItem(ENDPOINT_KEY)||"";
+    let endpoint=localStorage.getItem(ENDPOINT_KEY)||"";
 
     if(!endpoint)throw new Error("Add your Cloudflare Worker URL in Settings first.");
 
@@ -1543,6 +1544,14 @@ async function sendMessage(text){
       .slice(-24)
       .map(m=>({role:m.role,content:m.content}));
 
+    const body={
+      message:text,
+      messages,
+      systemPrompt:DEFAULT_SYSTEM_PROMPT+" "+langInstruction,
+      languageMode:"match_user",
+      responseStyle:"concise_unless_detail_requested"
+    };
+
     let response;
 
     if(file){
@@ -1550,41 +1559,125 @@ async function sendMessage(text){
       form.append("message",text);
       form.append("messages",JSON.stringify(messages));
       form.append("file",file);
-      form.append("systemPrompt",DEFAULT_SYSTEM_PROMPT+" "+langInstruction);
+      form.append("systemPrompt",body.systemPrompt);
 
       response=await fetch(endpoint,{
         method:"POST",
         body:form,
         signal:controller.signal
       });
+
+      if(!response.ok){
+        const d=await response.text();
+        throw new Error("Server error "+response.status+": "+d.slice(0,220));
+      }
+
+      const data=await response.json();
+      const reply=data.reply||data.response||data.message||data.output;
+
+      if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
+
+      c.messages.push({role:"assistant",content:reply});
+
+      if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
+
     }else{
+      // Use the new streaming endpoint.
+      endpoint=endpoint.replace(/\/+$/,"").replace(/\/chat$/,"");
+      endpoint=endpoint+"/chat-stream";
+
       response=await fetch(endpoint,{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          message:text,
-          messages,
-          systemPrompt:DEFAULT_SYSTEM_PROMPT+" "+langInstruction,
-          languageMode:"match_user",
-          responseStyle:"concise_unless_detail_requested"
-        }),
+        body:JSON.stringify(body),
         signal:controller.signal
       });
+
+      if(!response.ok){
+        const d=await response.text();
+        throw new Error("Server error "+response.status+": "+d.slice(0,220));
+      }
+
+      const contentType=response.headers.get("content-type")||"";
+
+      // Instant greeting responses and JSON fallback.
+      if(contentType.includes("application/json")){
+        const data=await response.json();
+        const reply=data.reply||data.response||data.message||data.output;
+
+        if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
+
+        c.messages.push({role:"assistant",content:reply});
+
+        if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
+
+      }else{
+        if(!response.body)throw new Error("Streaming is not supported by this browser.");
+
+        // Create an assistant message and update it as text arrives.
+        const assistantMessage={role:"assistant",content:""};
+        c.messages.push(assistantMessage);
+
+        const reader=response.body.getReader();
+        const decoder=new TextDecoder();
+        let buffer="";
+        let fullReply="";
+
+        while(true){
+          const {value,done}=await reader.read();
+          if(done)break;
+
+          buffer+=decoder.decode(value,{stream:true});
+
+          const events=buffer.split(/\r?\n\r?\n/);
+          buffer=events.pop()||"";
+
+          for(const event of events){
+            const lines=event.split(/\r?\n/);
+
+            for(const line of lines){
+              if(!line.startsWith("data:"))continue;
+
+              const raw=line.slice(5).trim();
+              if(!raw||raw==="[DONE]")continue;
+
+              let chunk;
+
+              try{
+                chunk=JSON.parse(raw);
+              }catch{
+                continue;
+              }
+
+              const parts=chunk?.candidates?.[0]?.content?.parts||[];
+
+              for(const part of parts){
+                if(typeof part.text==="string"){
+                  fullReply+=part.text;
+                  assistantMessage.content=fullReply;
+                  save();
+                  render();
+                  $("chatArea").scrollTop=$("chatArea").scrollHeight;
+                }
+              }
+
+              const finish=chunk?.candidates?.[0]?.finishReason;
+              if(finish==="SAFETY"||finish==="RECITATION"){
+                throw new Error("The response was stopped by the AI safety filter.");
+              }
+            }
+          }
+        }
+
+        buffer+=decoder.decode();
+
+        if(!fullReply.trim()){
+          throw new Error("Gemini returned an empty streaming response. Please try again.");
+        }
+
+        if(localStorage.getItem("vamnex_speak_replies")==="true")speak(fullReply);
+      }
     }
-
-    if(!response.ok){
-      const d=await response.text();
-      throw new Error("Server error "+response.status+": "+d.slice(0,220));
-    }
-
-    const data=await response.json();
-    const reply=data.reply||data.response||data.message||data.output;
-
-    if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
-
-    c.messages.push({role:"assistant",content:reply});
-
-    if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
 
   }catch(e){
     c.messages.push({
@@ -1594,12 +1687,13 @@ async function sendMessage(text){
   }finally{
     busy=false;
     controller=null;
-    $("sendButton").textContent="↑";
-    $("sendButton").title="Send message";
     save();
     render();
+    $("sendButton").textContent="↑";
+    $("sendButton").title="Send message";
   }
 }
+
 
 function regenerate(){
   if(busy)return;
