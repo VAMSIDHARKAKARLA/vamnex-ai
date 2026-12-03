@@ -37,6 +37,27 @@ body.light{--bg:#f5f7fb;--panel:#fff;--panel2:#edf2f9;--text:#17243a;--muted:#68
   gap: 8px;
   margin-left: auto;
 }
+  .attach-btn {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.voice-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
 </style>
 </head>
 <body>
@@ -59,7 +80,16 @@ body.light{--bg:#f5f7fb;--panel:#fff;--panel2:#edf2f9;--text:#17243a;--muted:#68
     <header class="topbar"><div class="top-left"><button class="icon-btn" id="menuButton" aria-label="Open menu">☰</button><img class="mobile-logo" src="kkr-logo.png" alt="VAMNEX logo"><div class="top-title">VAMNEX AI</div></div><div class="top-right"><button class="icon-btn" id="newChatTop" title="New chat">＋</button><button class="icon-btn" id="themeTop" title="Change theme">◐</button></div></header>
     <section class="chat-area" id="chatArea"><div class="chat-content" id="chatContent"></div></section>
     
-<div class="composer-wrap"><div class="composer"><div class="input-box"><div class="file-preview" id="filePreview"></div><textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea><div class="composer-bottom"><div class="composer-tools"><button class="composer-btn" id="attachButton" title="Attach image or document">＋</button></div><div class="composer-actions"><button class="composer-btn" id="voiceButton" title="Speak your message">🎙</button><button class="send-btn" id="sendButton" title="Send message">↑</button></div></div></div><div class="footer-note">VAMNEX AI can help with ideas, learning, work and everyday questions.</div></div><input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx"><input type="file" id="cameraInput" accept="image/*" capture="environment"></div>
+<div class="composer-wrap"><div class="composer"><div class="input-box"><div class="file-preview" id="filePreview"></div><textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea><div class="composer-bottom"><div class="composer-tools"><button class="composer-btn attach-btn" id="attachButton" title="Attach files">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+</button></div><div class="composer-actions"><button class="composer-btn voice-btn" id="voiceButton" title="Speak your message">
+  <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="2" width="6" height="12" rx="3"/>
+    <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
+  </svg>
+</button><button class="send-btn" id="sendButton" title="Send message">↑</button></div></div></div><div class="footer-note">VAMNEX AI can help with ideas, learning, work and everyday questions.</div></div><input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx"><input type="file" id="cameraInput" accept="image/*" capture="environment"></div>
 
   </main>
 </div>
