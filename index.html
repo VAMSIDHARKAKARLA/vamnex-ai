@@ -821,14 +821,38 @@ button{cursor:pointer}
           </div>
 
           <div class="setting-group">
-            <h4>Google account</h4>
-            <p>Sign in with Google to save your conversations to your account and access them across your devices. This feature will be enabled after Firebase authentication is configured.</p>
+  <h4>Email account</h4>
+  <p>Create a VAMNEX AI account or sign in to access your conversations across devices.</p>
 
-            <div style="margin-top:13px">
-              <button class="settings-action primary" id="googleSignInButton">Continue with Google</button>
-              <span class="status-pill pending">Coming after Firebase setup</span>
-            </div>
-          </div>
+  <div style="margin-top:12px">
+    <input id="authName" type="text" placeholder="Your name (for registration)"
+      style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+
+    <input id="authEmail" type="email" placeholder="Email address"
+      autocomplete="email"
+      style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+
+    <input id="authPassword" type="password" placeholder="Password"
+      autocomplete="current-password"
+      style="width:100%;padding:11px;margin-bottom:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="settings-action primary" id="emailSignInButton">Sign in</button>
+      <button class="settings-action" id="emailRegisterButton">Create account</button>
+      <button class="settings-action" id="resetPasswordButton">Forgot password?</button>
+    </div>
+
+    <p id="authMessage" style="margin-top:10px;overflow-wrap:anywhere"></p>
+  </div>
+</div>
+
+<div class="setting-group">
+  <h4>Google account</h4>
+  <p>Use your Google account to sign in and synchronize your conversations.</p>
+  <div style="margin-top:12px">
+    <button class="settings-action primary" id="googleSignInButton">Continue with Google</button>
+  </div>
+</div>
 
           <div class="setting-group">
             <h4>Account management</h4>
@@ -1178,8 +1202,35 @@ button{cursor:pointer}
 
 <div class="toast" id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
 const $=id=>document.getElementById(id);
+  const firebaseConfig = {
+  apiKey: "AIzaSyC-uqlJYiTogbC0OvnMKoE68on-Fv_p9W0",
+  authDomain: "vamnex-ai.firebaseapp.com",
+  projectId: "vamnex-ai",
+  storageBucket: "vamnex-ai.firebasestorage.app",
+  messagingSenderId: "357691302236",
+  appId: "1:357691302236:web:902214825c70d98529e199",
+  measurementId: "G-0ZG88BZEJ1"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let cloudUnsubscribe = null;
+let cloudSaveTimers = {};
+let authReady = false;
+let authBusy = false;
+
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+  .catch(error => console.error("Firebase persistence error:", error));
 
 const STORAGE_KEY="vamnex_guest_conversations_v2";
 const ENDPOINT_KEY="vamnex_worker_endpoint";
@@ -1204,11 +1255,40 @@ let longPressTriggered=false;
 const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, a capable, friendly and professional general-purpose AI assistant. You can help with technology, education, programming, languages, writing, business ideas, marketing, current affairs, travel, places, productivity, creativity and everyday questions. Answer the exact question the user asked. Keep simple questions short and direct, usually 1-3 sentences. Do not add long introductions, unnecessary headings, repeated conclusions or unrelated advice. Expand only when the user asks for detail, examples, steps or a complete explanation. Use clear, natural, common professional words. Always respond in simple, clear English by default, regardless of the language used by the user. Switch to Telugu, Tamil, Hindi or another language only when the user explicitly requests it. Once a language is requested, continue using that language for subsequent replies in the same conversation until the user explicitly requests another language or switches back to English. Never automatically translate or mix languages. Use relevant emojis naturally when appropriate, without overusing them. Be honest about uncertainty and current information.`;
 
 function save(){
-  try{
-    sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
-  }catch(e){
-    toast("Unable to save this session's chat history.");
+  if(!currentUser){
+    try{
+      sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
+    }catch(e){
+      toast("Unable to save this session's chat history.");
+    }
+    return;
   }
+
+  const uid=currentUser.uid;
+
+  conversations.forEach(c=>{
+    if(!c || !c.id)return;
+
+    clearTimeout(cloudSaveTimers[c.id]);
+
+    cloudSaveTimers[c.id]=setTimeout(async()=>{
+      try{
+        await db.collection("users")
+          .doc(uid)
+          .collection("conversations")
+          .doc(String(c.id))
+          .set({
+            id:String(c.id),
+            title:String(c.title||"New chat"),
+            messages:Array.isArray(c.messages)?c.messages:[],
+            updated:Number(c.updated||Date.now())
+          },{merge:true});
+      }catch(error){
+        console.error("Cloud save failed:",error);
+        toast("Cloud sync failed. Please check your connection.");
+      }
+    },800);
+  });
 }
 
 function chatNow(){
@@ -1755,7 +1835,26 @@ function exportAllConversations(){
   toast("All conversations exported.");
 }
 
-function deleteCurrentConversation(){
+
+async function deleteCloudConversation(id){
+  if(!currentUser||!id)return true;
+
+  try{
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("conversations")
+      .doc(String(id))
+      .delete();
+
+    return true;
+  }catch(error){
+    console.error("Cloud conversation deletion failed:",error);
+    toast("Unable to delete the cloud conversation. Please try again.");
+    return false;
+  }
+}
+
+async function deleteCurrentConversation(){
   const c=chatNow();
 
   if(!c||!c.messages.length){
@@ -1764,6 +1863,9 @@ function deleteCurrentConversation(){
   }
 
   if(!confirm("Delete the current conversation? This cannot be undone."))return;
+
+  const deleted=await deleteCloudConversation(currentId);
+  if(!deleted)return;
 
   conversations=conversations.filter(x=>x.id!==currentId);
   currentId=conversations[0]?.id||null;
@@ -1775,19 +1877,40 @@ function deleteCurrentConversation(){
   toast("Conversation deleted.");
 }
 
-function clearAllConversations(){
+async function clearAllConversations(){
   if(!conversations.length){
     toast("There are no conversations to clear.");
     return;
   }
 
-  if(!confirm("Delete ALL guest conversations in this session? This cannot be undone."))return;
+  if(!confirm("Delete ALL your conversations? This cannot be undone."))return;
+
+  if(currentUser){
+    try{
+      const ref=db.collection("users")
+        .doc(currentUser.uid)
+        .collection("conversations");
+
+      const snapshot=await ref.get();
+      const docs=snapshot.docs;
+
+      for(let i=0;i<docs.length;i+=450){
+        const batch=db.batch();
+        docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
+        await batch.commit();
+      }
+    }catch(error){
+      console.error("Cloud conversation clearing failed:",error);
+      toast("Could not clear cloud conversations. Please try again.");
+      return;
+    }
+  }
 
   conversations=[];
   currentId=null;
   save();
   createChat();
-  toast("All guest conversations cleared.");
+  toast("All conversations cleared.");
 }
 
 function openSettings(tab){
@@ -1995,17 +2118,18 @@ $("testVoiceButton").addEventListener("click",()=>{
   speak("Hello! This is a voice playback test from VAMNEX AI.");
 });
 
-$("googleSignInButton").addEventListener("click",()=>{
-  toast("Google sign-in will be available after Firebase setup.");
-});
 
-$("switchAccountButton").addEventListener("click",()=>{
-  toast("Account switching will be available after Firebase setup.");
-});
+$("googleSignInButton").addEventListener("click",signInWithGoogle);
 
-$("signOutButton").addEventListener("click",()=>{
-  toast("You are currently using guest mode. No account is signed in.");
-});
+$("switchAccountButton").addEventListener("click",switchGoogleAccount);
+
+$("signOutButton").addEventListener("click",signOutAccount);
+
+$("emailSignInButton").addEventListener("click",signInWithEmail);
+
+$("emailRegisterButton").addEventListener("click",registerWithEmail);
+
+$("resetPasswordButton").addEventListener("click",resetEmailPassword);
 
 $("testBackendButton").addEventListener("click",()=>{
   const u=$("apiEndpoint").value.trim();
@@ -2056,6 +2180,259 @@ if(conversations.length){
 }
 
 render();
+  function showAuthMessage(message,isError=false){
+  const el=$("authMessage");
+  if(!el)return;
+  el.textContent=message;
+  el.style.color=isError?"#ff8585":"#6fd7a1";
+}
+
+function updateAccountUI(user){
+  const name=user?.displayName||user?.email?.split("@")[0]||"Guest account";
+  const email=user?.email||"Not signed in · Temporary session";
+  const initial=name.charAt(0).toUpperCase();
+
+  $("accountName").textContent=name;
+  $("accountEmail").textContent=email;
+  $("accountAvatar").textContent=initial;
+  $("sidebarAvatar").textContent=initial;
+
+  const profile=$("sidebarAvatar").parentElement;
+  profile.querySelector("strong").textContent=user?name:"Guest account";
+  profile.querySelector("small").textContent=user?"Connected account":"Temporary session";
+
+  $("googleSignInButton").textContent=user?"Google account connected":"Continue with Google";
+  $("signOutButton").disabled=!user;
+  $("switchAccountButton").disabled=!user;
+
+  showAuthMessage(user?"Your account is connected.":"You are using guest mode.");
+}
+
+async function loadCloudConversations(user){
+  if(cloudUnsubscribe){
+    cloudUnsubscribe();
+    cloudUnsubscribe=null;
+  }
+
+  const guestChats=[...conversations];
+
+  try{
+    const ref=db.collection("users").doc(user.uid).collection("conversations");
+
+    for(const c of guestChats){
+      if(!c.id)continue;
+      await ref.doc(String(c.id)).set({
+        id:String(c.id),
+        title:String(c.title||"New chat"),
+        messages:Array.isArray(c.messages)?c.messages:[],
+        updated:Number(c.updated||Date.now())
+      },{merge:true});
+    }
+
+    sessionStorage.removeItem(STORAGE_KEY);
+
+    cloudUnsubscribe=ref.onSnapshot(snapshot=>{
+      conversations=snapshot.docs.map(doc=>{
+        const data=doc.data();
+        return {
+          id:data.id||doc.id,
+          title:data.title||"New chat",
+          messages:Array.isArray(data.messages)?data.messages:[],
+          updated:Number(data.updated||Date.now())
+        };
+      });
+
+      conversations.sort((a,b)=>b.updated-a.updated);
+
+      if(!conversations.some(c=>c.id===currentId)){
+        currentId=conversations[0]?.id||null;
+      }
+
+      if(!currentId){
+        const c={
+          id:Date.now().toString()+Math.random().toString(16).slice(2,6),
+          title:"New chat",
+          messages:[],
+          updated:Date.now()
+        };
+        conversations.unshift(c);
+        currentId=c.id;
+        save();
+      }
+
+      render();
+    },error=>{
+      console.error("Firestore listener error:",error);
+      toast("Unable to load cloud conversations. Check Firestore rules.");
+    });
+  }catch(error){
+    console.error("Cloud history loading failed:",error);
+    toast("Could not synchronize your conversations.");
+  }
+}
+
+async function registerWithEmail(){
+  if(authBusy)return;
+
+  const name=$("authName").value.trim();
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+
+  if(!name||!email||!password){
+    showAuthMessage("Enter your name, email address and password.",true);
+    return;
+  }
+
+  if(password.length<6){
+    showAuthMessage("Password must contain at least 6 characters.",true);
+    return;
+  }
+
+  try{
+    authBusy=true;
+    const result=await auth.createUserWithEmailAndPassword(email,password);
+    await result.user.updateProfile({displayName:name});
+    await result.user.sendEmailVerification();
+    showAuthMessage("Account created. Please check your email and verify your address.");
+    toast("Verification email sent.");
+  }catch(error){
+    showAuthMessage(error.message,true);
+  }finally{
+    authBusy=false;
+  }
+}
+
+async function signInWithEmail(){
+  if(authBusy)return;
+
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+
+  if(!email||!password){
+    showAuthMessage("Enter your email address and password.",true);
+    return;
+  }
+
+  try{
+    authBusy=true;
+    await auth.signInWithEmailAndPassword(email,password);
+    showAuthMessage("Sign-in successful.");
+    closeSettings();
+  }catch(error){
+    showAuthMessage(error.message,true);
+  }finally{
+    authBusy=false;
+  }
+}
+
+async function resetEmailPassword(){
+  const email=$("authEmail").value.trim();
+
+  if(!email){
+    showAuthMessage("Enter your email address first.",true);
+    return;
+  }
+
+  try{
+    await auth.sendPasswordResetEmail(email);
+    showAuthMessage("Password reset email sent. Check your inbox.");
+  }catch(error){
+    showAuthMessage(error.message,true);
+  }
+}
+
+async function signInWithGoogle(){
+  if(authBusy)return;
+
+  try{
+    authBusy=true;
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    await auth.signInWithPopup(provider);
+    closeSettings();
+  }catch(error){
+    showAuthMessage(error.message,true);
+  }finally{
+    authBusy=false;
+  }
+}
+
+async function switchGoogleAccount(){
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    await auth.signInWithPopup(provider);
+  }catch(error){
+    showAuthMessage(error.message,true);
+  }
+}
+
+async function signOutAccount(){
+  if(!currentUser){
+    toast("You are already using guest mode.");
+    return;
+  }
+
+  if(!confirm("Sign out of your VAMNEX AI account?"))return;
+
+  try{
+    await auth.signOut();
+    toast("Signed out successfully.");
+  }catch(error){
+    toast("Sign-out failed: "+error.message);
+  }
+}
+
+auth.onAuthStateChanged(async user=>{
+  currentUser=user||null;
+  authReady=true;
+
+  if(cloudUnsubscribe){
+    cloudUnsubscribe();
+    cloudUnsubscribe=null;
+  }
+
+  if(user){
+    updateAccountUI(user);
+    await loadCloudConversations(user);
+  }else{
+    try{
+      conversations=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"[]");
+      if(!Array.isArray(conversations))conversations=[];
+    }catch{
+      conversations=[];
+    }
+
+    if(!conversations.length){
+      const c={
+        id:Date.now().toString(),
+        title:"New chat",
+        messages:[],
+        updated:Date.now()
+      };
+      conversations=[c];
+      sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
+    }
+
+    currentId=conversations[0]?.id||null;
+    updateAccountUI(null);
+    render();
+  }
+});
+  async function deleteCloudConversation(id){
+  if(!currentUser||!id)return;
+
+  try{
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("conversations")
+      .doc(String(id))
+      .delete();
+  }catch(error){
+    console.error("Cloud conversation deletion failed:",error);
+    toast("Unable to delete the cloud conversation.");
+  }
+}
 </script>
 </body>
 </html>
