@@ -2271,6 +2271,7 @@ async function loadCloudConversations(user){
   }
 }
 
+
 async function registerWithEmail(){
   if(authBusy)return;
 
@@ -2290,17 +2291,28 @@ async function registerWithEmail(){
 
   try{
     authBusy=true;
+
     const result=await auth.createUserWithEmailAndPassword(email,password);
-    await result.user.updateProfile({displayName:name});
+
+    await result.user.updateProfile({
+      displayName:name
+    });
+
+    currentUser=result.user;
+    updateAccountUI(result.user);
+
     await result.user.sendEmailVerification();
-    showAuthMessage("Account created. Please check your email and verify your address.");
-    toast("Verification email sent.");
+
+    showAuthMessage("Account created successfully. Verification email sent.");
+    toast("Your account was created successfully.");
+
   }catch(error){
     showAuthMessage(error.message,true);
   }finally{
     authBusy=false;
   }
 }
+
 
 async function signInWithEmail(){
   if(authBusy)return;
