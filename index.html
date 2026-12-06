@@ -2232,15 +2232,31 @@ async function loadCloudConversations(user){
     sessionStorage.removeItem(STORAGE_KEY);
 
     cloudUnsubscribe=ref.onSnapshot(snapshot=>{
-      conversations=snapshot.docs.map(doc=>{
-        const data=doc.data();
-        return {
-          id:data.id||doc.id,
-          title:data.title||"New chat",
-          messages:Array.isArray(data.messages)?data.messages:[],
-          updated:Number(data.updated||Date.now())
-        };
-      });
+      const activeChat=busy
+  ? conversations.find(c=>String(c.id)===String(currentId))
+  : null;
+
+const cloudChats=snapshot.docs.map(doc=>{
+  const data=doc.data();
+  const id=String(data.id||doc.id);
+
+  if(activeChat && String(activeChat.id)===id){
+    return activeChat;
+  }
+
+  return {
+    id,
+    title:data.title||"New chat",
+    messages:Array.isArray(data.messages)?data.messages:[],
+    updated:Number(data.updated||Date.now())
+  };
+});
+
+if(activeChat && !cloudChats.some(c=>String(c.id)===String(activeChat.id))){
+  cloudChats.unshift(activeChat);
+}
+
+conversations=cloudChats;
 
       conversations.sort((a,b)=>b.updated-a.updated);
 
