@@ -1835,9 +1835,9 @@ function exportAllConversations(){
   toast("All conversations exported.");
 }
 
-
 async function deleteCloudConversation(id){
-  if(!currentUser||!id)return true;
+  if(!id)return false;
+  if(!currentUser)return true;
 
   try{
     await db.collection("users")
@@ -2447,20 +2447,7 @@ auth.onAuthStateChanged(async user=>{
     render();
   }
 });
-  async function deleteCloudConversation(id){
-  if(!currentUser||!id)return;
-
-  try{
-    await db.collection("users")
-      .doc(currentUser.uid)
-      .collection("conversations")
-      .doc(String(id))
-      .delete();
-  }catch(error){
-    console.error("Cloud conversation deletion failed:",error);
-    toast("Unable to delete the cloud conversation.");
-  }
-}
+ 
 </script>
 </body>
 </html>
