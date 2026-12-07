@@ -1321,49 +1321,91 @@ function esc(s){
   }[c]));
 }
 
-
 function formatText(t){
   let raw = String(t ?? "");
 
-  // Remove unwanted backslashes before line breaks
-  raw = raw.replace(/\\[ \t]*\r?\n/g, "\n");
+  // Normalize line endings
+  raw = raw.replace(/\r\n?/g, "\n");
 
-  // Correct accidentally nested Markdown links
+  // Remove backslashes used as Markdown line-break markers
+  raw = raw.replace(/\\[ \t]*(?=\n|$)/g, "");
+
+  // Remove standalone backslash lines
+  raw = raw.replace(/^\s*\\\s*$/gm, "");
+
+  // Fix incorrectly nested Markdown links
   raw = raw.replace(
     /\[([^\]]+)\]\(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\)/g,
     "[$1]($3)"
   );
 
-  // Remove unnecessary Markdown escape characters
+  // Remove Markdown escape characters
   raw = raw.replace(/\\([`*_{}\[\]()#+.!|>~-])/g, "$1");
 
+  // Escape HTML
   let s = esc(raw);
 
-  // Protect fenced code blocks
+  // Preserve code blocks
   const codeBlocks = [];
-
-  s = s.replace(/```([a-zA-Z0-9_-]*)\s*\n?([\s\S]*?)```/g, (_, lang, code) => {
+  s = s.replace(/```([\w-]*)\s*\n?([\s\S]*?)```/g, (_, lang, code) => {
     const token = `VAMNEXCODE${codeBlocks.length}END`;
     codeBlocks.push("<pre><code>" + code.trim() + "</code></pre>");
     return token;
   });
 
-  // Protect inline code
+  // Preserve inline code
   const inlineCodes = [];
-
-  s = s.replace(/`([^`]+)`/g, (_, code) => {
+  s = s.replace(/`([^`\n]+)`/g, (_, code) => {
     const token = `VAMNEXINLINE${inlineCodes.length}END`;
     inlineCodes.push("<code>" + code + "</code>");
     return token;
   });
 
-  // Convert Markdown links into safe clickable links
+  // Convert Markdown links
   s = s.replace(
     /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-    (_, label, url) => {
-      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
-    }
+    (_, label, url) =>
+      '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'
   );
+
+  // Convert Markdown tables
+  const lines = s.split("\n");
+  const output = [];
+
+  for(let i = 0; i < lines.length; i++){
+    const line = lines[i].trim();
+
+    if(
+      line.includes("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])
+    ){
+      const headers = line.replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+      i += 2;
+
+      let table = "<table><thead><tr>";
+      headers.forEach(h => table += "<th>" + h + "</th>");
+      table += "</tr></thead><tbody>";
+
+      while(i < lines.length && lines[i].trim().includes("|")){
+        const cells = lines[i].trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+        table += "<tr>";
+        headers.forEach((_, index) => {
+          table += "<td>" + (cells[index] || "") + "</td>";
+        });
+        table += "</tr>";
+        i++;
+      }
+
+      table += "</tbody></table>";
+      output.push(table);
+      i--;
+    }else{
+      output.push(lines[i]);
+    }
+  }
+
+  s = output.join("\n");
 
   // Headings
   s = s.replace(/^###### (.+)$/gm, "<h6>$1</h6>");
@@ -1382,26 +1424,23 @@ function formatText(t){
   // Horizontal rules
   s = s.replace(/^\s*---+\s*$/gm, "<hr>");
 
-  // Bullet points
+  // Bullet and numbered lists
   s = s.replace(/^\s*[-*+] (.+)$/gm, "<li>$1</li>");
-
-  // Numbered lists
   s = s.replace(/^\s*\d+[.)] (.+)$/gm, "<li>$1</li>");
 
-  // Group consecutive list items
-  s = s.replace(/(<li>.*?<\/li>\s*)+/gs, match => {
-    return "<ul>" + match + "</ul>";
-  });
+  s = s.replace(/(?:<li>.*?<\/li>\s*)+/gs, match => "<ul>" + match + "</ul>");
 
   // Convert remaining line breaks
+  s = s.replace(/\n{2,}/g, "<br><br>");
   s = s.replace(/\n/g, "<br>");
 
-  // Restore protected code
+  // Restore code
   s = s.replace(/VAMNEXINLINE(\d+)END/g, (_, i) => inlineCodes[Number(i)]);
   s = s.replace(/VAMNEXCODE(\d+)END/g, (_, i) => codeBlocks[Number(i)]);
 
   return s;
 }
+
 
 
 function welcome(){
