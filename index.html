@@ -1585,99 +1585,157 @@ return `<div class="welcome">
 </div>`;
 }
 
-function render(){
+
+function render() {
   renderHistory();
-  const c=chatNow();
 
-  if(!c||!c.messages.length){
-    $("chatContent").innerHTML=welcome();
+  const c = chatNow();
+  const chatContent = $("chatContent");
+  const chatArea = $("chatArea");
 
-    $("chatContent").querySelectorAll("[data-prompt]").forEach(b=>{
-      b.addEventListener("click",()=>sendMessage(b.dataset.prompt));
+  if (!chatContent || !chatArea) return;
+
+  if (!c || !Array.isArray(c.messages) || c.messages.length === 0) {
+    chatContent.innerHTML = welcome();
+
+    chatContent.querySelectorAll("[data-prompt]").forEach(button => {
+      button.addEventListener("click", () => {
+        sendMessage(button.dataset.prompt);
+      });
     });
-  }else{
-    $("chatContent").innerHTML=c.messages.map((m,i)=>`
-      <div class="message ${m.role==="user"?"user":"assistant"}">
-        <div class="msg-avatar">${m.role==="user"?"V":"AI"}</div>
-        <div>
-          <div class="bubble">${formatText(m.content)}</div>
-          ${m.role==="assistant"?`
-            <div class="msg-actions">
-              <button data-copy="${i}">Copy</button>
-              <button data-speak="${i}">Read aloud</button>
-              <button data-regenerate="${i}">Regenerate</button>
-            </div>`:""}
-        </div>
-      </div>`).join("");
+  } else {
+    chatContent.innerHTML = c.messages.map((m, i) => {
+      const isUser = m.role === "user";
+      const content = formatText(m.content ?? "");
 
-    $("chatContent").querySelectorAll("[data-copy]").forEach(b=>{
-      b.addEventListener("click",()=>{
-        const m=c.messages[+b.dataset.copy];
-        navigator.clipboard?.writeText(m.content)
-          .then(()=>toast("Copied"))
-          .catch(()=>toast("Copy was not available."));
+      return `
+        <div class="message ${isUser ? "user" : "assistant"}">
+          <div class="msg-avatar">${isUser ? "V" : "AI"}</div>
+
+          <div class="message-content">
+            <div class="bubble">${content}</div>
+
+            ${!isUser ? `
+              <div class="msg-actions">
+                <button type="button" data-copy="${i}">Copy</button>
+                <button type="button" data-speak="${i}">Read aloud</button>
+                <button type="button" data-regenerate="${i}">Regenerate</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    chatContent.querySelectorAll("[data-copy]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const message = c.messages[Number(button.dataset.copy)];
+
+        if (!message) return;
+
+        try {
+          await navigator.clipboard.writeText(message.content ?? "");
+          toast("Copied");
+        } catch (error) {
+          toast("Copy was not available.");
+        }
       });
     });
 
-    $("chatContent").querySelectorAll("[data-speak]").forEach(b=>{
-      b.addEventListener("click",()=>speak(c.messages[+b.dataset.speak].content));
+    chatContent.querySelectorAll("[data-speak]").forEach(button => {
+      button.addEventListener("click", () => {
+        const message = c.messages[Number(button.dataset.speak)];
+
+        if (message) {
+          speak(message.content ?? "");
+        }
+      });
     });
 
-    $("chatContent").querySelectorAll("[data-regenerate]").forEach(b=>{
-      b.addEventListener("click",regenerate);
+    chatContent.querySelectorAll("[data-regenerate]").forEach(button => {
+      button.addEventListener("click", () => {
+        regenerate();
+      });
     });
   }
 
-  $("chatArea").scrollTop=$("chatArea").scrollHeight;
+  chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-function renderHistory(){
-  const q=$("historySearch").value.trim().toLowerCase();
 
-  const filtered=conversations.filter(c=>
-    !q||c.title.toLowerCase().includes(q)||
-    c.messages.some(m=>m.content.toLowerCase().includes(q))
+function renderHistory() {
+  const historySearch = $("historySearch");
+  const history = $("history");
+
+  if (!historySearch || !history) return;
+
+  const q = historySearch.value.trim().toLowerCase();
+
+  const filtered = conversations.filter(c =>
+    !q ||
+    String(c.title ?? "").toLowerCase().includes(q) ||
+    (Array.isArray(c.messages) &&
+      c.messages.some(m =>
+        String(m.content ?? "").toLowerCase().includes(q)
+      ))
   );
 
-  $("history").innerHTML=filtered.map(c=>`
-    <div class="history-item ${c.id===currentId?"active":""}" data-id="${esc(c.id)}" title="Long-press or right-click for options">
+  history.innerHTML = filtered.map(c => `
+    <div
+      class="history-item ${c.id === currentId ? "active" : ""}"
+      data-id="${esc(c.id)}"
+      title="Long-press or right-click for options"
+    >
       <span>▤</span>
-      <span class="history-title">${esc(c.title)}</span>
-    </div>`).join("")||
-    `<div style="padding:12px;color:var(--muted);font-size:12px">${q?"No matching conversations.":"Your conversations will appear here."}</div>`;
+      <span class="history-title">${esc(c.title ?? "New chat")}</span>
+    </div>
+  `).join("") || `
+    <div style="padding:12px;color:var(--muted);font-size:12px">
+      ${q ? "No matching conversations." : "Your conversations will appear here."}
+    </div>
+  `;
 
-  $("history").querySelectorAll(".history-item").forEach(el=>{
-    const id=el.dataset.id;
+  history.querySelectorAll(".history-item").forEach(element => {
+    const id = element.dataset.id;
 
-    el.addEventListener("click",()=>{
-      if(longPressTriggered){
-        longPressTriggered=false;
+    element.addEventListener("click", () => {
+      if (longPressTriggered) {
+        longPressTriggered = false;
         return;
       }
-      currentId=id;
+
+      currentId = id;
       render();
       closeSidebar();
     });
 
-    el.addEventListener("contextmenu",e=>{
-      e.preventDefault();
-      showHistoryMenu(id,e.clientX,e.clientY);
+    element.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      showHistoryMenu(id, event.clientX, event.clientY);
     });
 
-    el.addEventListener("touchstart",e=>{
-      longPressTriggered=false;
-      longPressTimer=setTimeout(()=>{
-        longPressTriggered=true;
-        const t=e.touches[0];
-        showHistoryMenu(id,t.clientX,t.clientY);
-      },600);
-    },{passive:true});
+    element.addEventListener("touchstart", event => {
+      longPressTriggered = false;
 
-    ["touchend","touchmove","touchcancel"].forEach(ev=>
-      el.addEventListener(ev,()=>clearTimeout(longPressTimer))
-    );
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+
+        const touch = event.touches[0];
+
+        if (touch) {
+          showHistoryMenu(id, touch.clientX, touch.clientY);
+        }
+      }, 600);
+    }, { passive: true });
+
+    ["touchend", "touchmove", "touchcancel"].forEach(eventName => {
+      element.addEventListener(eventName, () => {
+        clearTimeout(longPressTimer);
+      });
+    });
   });
 }
+
 
 function showHistoryMenu(id,x,y){
   menuChatId=id;
