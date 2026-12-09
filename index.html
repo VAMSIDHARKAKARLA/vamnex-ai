@@ -1415,47 +1415,70 @@ function formatMathText(value) {
   return s;
 }
 
+
 function formatText(t) {
   let raw = String(t ?? "");
 
-  // Normalize line endings and remove unwanted display artifacts.
+  // 1. Normalize line endings and unwanted spaces.
   raw = raw.replace(/\r\n?/g, "\n");
-  raw = raw.replace(/&#x20;|&#32;|&nbsp;/gi, " ");
-  raw = raw.replace(/^\s*\\\s*$/gm, "");
+
+  // Decode common space entities before HTML escaping.
+  raw = raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi, " ");
+
+  // Remove standalone backslash lines and line-ending backslashes.
+  raw = raw.replace(/^[ \t]*\\[ \t]*$/gm, "");
   raw = raw.replace(/\\[ \t]*(?=\n|$)/g, "");
-  raw = raw.replace(/\\\|/g, "|");
 
-  // Clean up common LaTeX chemistry and mathematics notation.
-  raw = formatMathText(raw);
+  // Clean escaped Markdown characters.
+  raw = raw.replace(/\\([*_#|])/g, "$1");
 
-  // Escape HTML before creating safe formatting elements.
-  let s = esc(raw);
+  // Remove excessive blank lines.
+  raw = raw.replace(/\n{3,}/g, "\n\n");
 
-  // Preserve fenced code blocks.
+  // 2. Protect fenced code blocks before formatting.
   const codeBlocks = [];
 
-  s = s.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g, function (_, lang, code) {
-    const token = "VAMNEXCODE" + codeBlocks.length + "END";
-    codeBlocks.push("<pre><code>" + code.trim() + "</code></pre>");
-    return token;
-  });
+  raw = raw.replace(
+    /```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,
+    function (_, lang, code) {
+      const token = "VAMNEXCODE" + codeBlocks.length + "END";
 
-  // Preserve inline code.
+      codeBlocks.push(
+        "<pre><code>" + esc(code.replace(/^\n|\n$/g, "")) + "</code></pre>"
+      );
+
+      return token;
+    }
+  );
+
+  // Protect inline code.
   const inlineCodes = [];
 
-  s = s.replace(/`([^`\n]+)`/g, function (_, code) {
+  raw = raw.replace(/`([^`\n]+)`/g, function (_, code) {
     const token = "VAMNEXINLINE" + inlineCodes.length + "END";
-    inlineCodes.push("<code>" + code + "</code>");
+
+    inlineCodes.push("<code>" + esc(code) + "</code>");
+
     return token;
   });
 
-  // Convert safe HTTPS and HTTP Markdown links.
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, function (_, label, url) {
-    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' +
-      label + "</a>";
-  });
+  // 3. Format mathematical and chemical notation.
+  raw = formatMathText(raw);
 
-  // Convert Markdown tables.
+  // 4. Escape HTML safely.
+  let s = esc(raw);
+
+  // 5. Convert Markdown links.
+  s = s.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    function (_, label, url) {
+      return '<a href="' + url +
+        '" target="_blank" rel="noopener noreferrer">' +
+        label + "</a>";
+    }
+  );
+
+  // 6. Convert Markdown tables.
   const lines = s.split("\n");
   const output = [];
 
@@ -1464,41 +1487,47 @@ function formatText(t) {
       .replace(/^\|/, "")
       .replace(/\|$/, "")
       .split("|")
-      .map(function (cell) {
-        return cell.trim();
-      });
+      .map(cell => cell.trim());
   }
 
   function isTableSeparator(line) {
     const cells = splitTableRow(line);
-    return cells.length >= 2 && cells.every(function (cell) {
-      return /^:?-{3,}:?$/.test(cell);
-    });
+
+    return cells.length >= 2 && cells.every(cell =>
+      /^:?-{3,}:?$/.test(cell)
+    );
   }
 
   for (let i = 0; i < lines.length; i++) {
-    const currentLine = lines[i].trim();
-
     if (
-      currentLine.includes("|") &&
+      lines[i].includes("|") &&
       i + 1 < lines.length &&
       isTableSeparator(lines[i + 1])
     ) {
-      const headers = splitTableRow(currentLine);
-      let table = '<div class="vamnex-table-wrap"><table><thead><tr>';
+      const headers = splitTableRow(lines[i]);
 
-      headers.forEach(function (header) {
+      let table =
+        '<div class="vamnex-table-wrap">' +
+        '<table><thead><tr>';
+
+      headers.forEach(header => {
         table += "<th>" + header + "</th>";
       });
 
       table += "</tr></thead><tbody>";
+
       i += 2;
 
-      while (i < lines.length && lines[i].trim().includes("|")) {
+      while (
+        i < lines.length &&
+        lines[i].trim() !== "" &&
+        lines[i].includes("|")
+      ) {
         const cells = splitTableRow(lines[i]);
+
         table += "<tr>";
 
-        headers.forEach(function (_, index) {
+        headers.forEach((header, index) => {
           table += "<td>" + (cells[index] || "") + "</td>";
         });
 
@@ -1507,8 +1536,10 @@ function formatText(t) {
       }
 
       table += "</tbody></table></div>";
+
       output.push(table);
       i--;
+
     } else {
       output.push(lines[i]);
     }
@@ -1516,10 +1547,7 @@ function formatText(t) {
 
   s = output.join("\n");
 
-  // Remove Markdown escape characters.
-  s = s.replace(/\\([*_#])/g, "$1");
-
-  // Headings.
+  // 7. Convert headings.
   s = s.replace(/^###### (.+)$/gm, "<h6>$1</h6>");
   s = s.replace(/^##### (.+)$/gm, "<h5>$1</h5>");
   s = s.replace(/^#### (.+)$/gm, "<h4>$1</h4>");
@@ -1527,42 +1555,84 @@ function formatText(t) {
   s = s.replace(/^## (.+)$/gm, "<h2>$1</h2>");
   s = s.replace(/^# (.+)$/gm, "<h1>$1</h1>");
 
-  // Bold and italic.
+  // 8. Convert bold and italic formatting.
   s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/__(.+?)__/g, "<strong>$1</strong>");
-  s = s.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
-  s = s.replace(/_([^_\n]+)_/g, "<em>$1</em>");
-
-  // Horizontal rules.
-  s = s.replace(/^\s*---+\s*$/gm, "<hr>");
-
-  // Lists.
-  s = s.replace(/^\s*[-*+] (.+)$/gm, "<li>$1</li>");
-  s = s.replace(/^\s*\d+[.)] (.+)$/gm, "<li>$1</li>");
 
   s = s.replace(
-    /(?:<li>[\s\S]*?<\/li>\s*)+/g,
-    function (match) {
-      return "<ul>" + match + "</ul>";
-    }
+    /(?<!\*)\*([^*\n]+)\*(?!\*)/g,
+    "<em>$1</em>"
   );
 
-  // Remove excessive blank lines and convert remaining line breaks.
+  s = s.replace(/_([^_\n]+)_/g, "<em>$1</em>");
+
+  // 9. Convert horizontal rules.
+  s = s.replace(/^\s*---+\s*$/gm, "<hr>");
+
+  // 10. Convert lists while preserving numbered lists.
+  const listLines = s.split("\n");
+  const formattedLines = [];
+
+  let listType = null;
+
+  function closeList() {
+    if (listType) {
+      formattedLines.push(listType === "ol" ? "</ol>" : "</ul>");
+      listType = null;
+    }
+  }
+
+  listLines.forEach(line => {
+    const unordered = line.match(/^\s*[-*+] (.+)$/);
+    const ordered = line.match(/^\s*\d+[.)] (.+)$/);
+
+    if (unordered || ordered) {
+      const newType = ordered ? "ol" : "ul";
+
+      if (listType !== newType) {
+        closeList();
+        formattedLines.push(newType === "ol" ? "<ol>" : "<ul>");
+        listType = newType;
+      }
+
+      formattedLines.push(
+        "<li>" + (unordered ? unordered[1] : ordered[1]) + "</li>"
+      );
+
+    } else {
+      closeList();
+      formattedLines.push(line);
+    }
+  });
+
+  closeList();
+
+  s = formattedLines.join("\n");
+
+  // 11. Clean up remaining blank lines and line breaks.
   s = s.replace(/\n{3,}/g, "\n\n");
   s = s.replace(/\n{2}/g, "<br><br>");
   s = s.replace(/\n/g, "<br>");
 
-  // Restore protected code blocks.
-  s = s.replace(/VAMNEXINLINE(\d+)END/g, function (_, index) {
-    return inlineCodes[Number(index)] || "";
-  });
+  // 12. Restore protected inline code.
+  s = s.replace(
+    /VAMNEXINLINE(\d+)END/g,
+    function (_, index) {
+      return inlineCodes[Number(index)] || "";
+    }
+  );
 
-  s = s.replace(/VAMNEXCODE(\d+)END/g, function (_, index) {
-    return codeBlocks[Number(index)] || "";
-  });
+  // Restore protected fenced code blocks.
+  s = s.replace(
+    /VAMNEXCODE(\d+)END/g,
+    function (_, index) {
+      return codeBlocks[Number(index)] || "";
+    }
+  );
 
   return s;
 }
+
 
 
 
