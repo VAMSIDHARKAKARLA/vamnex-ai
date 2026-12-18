@@ -1135,17 +1135,23 @@ function updateFile(file){
   }
   const isTxt=file.type==="text/plain"||file.name.toLowerCase().endsWith(".txt");
   if(!isTxt){
-    toast("Currently, only TXT files are supported.");
-    $("fileInput").value="";
-    $("cameraInput").value="";
-    return;
-  }
+  selectedFile=null;
+  $("filePreview").style.display="none";
+  $("filePreview").textContent="";
+  toast("Currently, only TXT files are supported.");
+  $("fileInput").value="";
+  $("cameraInput").value="";
+  return;
+}
   if(file.size>MAX_FILE_SIZE){
-    toast("The file is larger than the 8 MB limit.");
-    $("fileInput").value="";
-    $("cameraInput").value="";
-    return;
-  }
+  selectedFile=null;
+  $("filePreview").style.display="none";
+  $("filePreview").textContent="";
+  toast("The file is larger than the 8 MB limit.");
+  $("fileInput").value="";
+  $("cameraInput").value="";
+  return;
+}
   selectedFile=file;
   $("filePreview").style.display="block";
   $("filePreview").textContent="Attached: "+file.name+" · "+Math.ceil(file.size/1024)+" KB";
@@ -1288,7 +1294,7 @@ async function sendMessage(text){
       messages,
       systemPrompt,
       languageMode:"match_user",
-      responseStyle:"adaptive"
+      responseStyle:localStorage.getItem("vamnex_response_preference")||"adaptive"
     };
 
     if(file){
@@ -1298,7 +1304,7 @@ async function sendMessage(text){
       form.append("file",file);
       form.append("systemPrompt",systemPrompt);
       form.append("languageMode","match_user");
-      form.append("responseStyle","adaptive");
+      form.append("responseStyle",localStorage.getItem("vamnex_response_preference")||"adaptive");
 
       const response=await fetch(workerEndpoint("chat"),{
         method:"POST",body:form,signal:controller.signal
@@ -1455,6 +1461,8 @@ async function deleteCurrentConversation(){
 async function clearAllConversations(){
   if(!conversations.length){toast("There are no conversations to clear.");return;}
   if(!confirm("Delete ALL your conversations? This cannot be undone."))return;
+    Object.values(cloudSaveTimers).forEach(clearTimeout);
+  cloudSaveTimers={};
 
   if(currentUser){
     try{
