@@ -817,11 +817,20 @@ function formatMathText(value){
 function formatText(value){
   let raw=String(value??"").replace(/\r\n?/g,"\n");
 
+  // Clean unwanted spaces and HTML entities
   raw=raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi," ");
+
+  // Remove unwanted trailing backslashes
   raw=raw.replace(/^[ \t]*\\[ \t]*$/gm,"");
   raw=raw.replace(/\\[ \t]*(?=\n|$)/g,"");
   raw=raw.replace(/\\([*_#|])/g,"$1");
-  raw=raw.replace(/\n{3,}/g,"\n\n");
+
+  // Remove empty numbered list items
+  raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
+
+  // Normalize horizontal separators and excessive blank lines
+  raw=raw.replace(/^[ \t]*---+[ \t]*$/gm,"---");
+  raw=raw.replace(/\n[ \t]*\n[ \t]*\n+/g,"\n\n");
 
   const codeBlocks=[];
   raw=raw.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,(_,lang,code)=>{
