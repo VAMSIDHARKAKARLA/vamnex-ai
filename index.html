@@ -924,7 +924,13 @@ function formatText(value){
 
   closeList();
   s=formattedLines.join("\n");
-  s=s.replace(/\n{3,}/g,"\n\n").replace(/\n{2}/g,"<br><br>").replace(/\n/g,"<br>");
+
+s=s.replace(/(<\/li>)\n+(<li>)/g,"$1$2");
+s=s.replace(/(<\/ol>|<\/ul>)\n+(<br>|<h[1-6]>)/g,"$1$2");
+s=s.replace(/(<\/ol>|<\/ul>)\n+/g,"$1");
+s=s.replace(/\n{3,}/g,"\n\n");
+s=s.replace(/\n{2}/g,"<br><br>");
+s=s.replace(/\n/g,"<br>");
 
   s=s.replace(/VAMNEXINLINE(\d+)END/g,(_,index)=>inlineCodes[Number(index)]||"");
   s=s.replace(/VAMNEXCODE(\d+)END/g,(_,index)=>codeBlocks[Number(index)]||"");
