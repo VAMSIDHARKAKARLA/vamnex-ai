@@ -12,628 +12,305 @@
 
 <style>
 :root{
-  --bg:#080d19;
-  --panel:#0e1626;
-  --panel2:#141f32;
-  --text:#edf3ff;
-  --muted:#91a0b8;
-  --border:rgba(148,170,205,.15);
-  --accent:#58bdff;
-  --accent2:#887dff;
-  --user:#1b2e4b;
+  --bg:#080d19;--panel:#0e1626;--panel2:#141f32;
+  --text:#edf3ff;--muted:#91a0b8;--border:rgba(148,170,205,.15);
+  --accent:#58bdff;--accent2:#887dff;--user:#1b2e4b;
   --shadow:0 15px 45px rgba(0,0,0,.22);
 }
-
 body.light{
-  --bg:#f5f7fb;
-  --panel:#fff;
-  --panel2:#edf2f9;
-  --text:#17243a;
-  --muted:#687790;
-  --border:rgba(40,65,100,.14);
-  --user:#e5efff;
-  --shadow:0 12px 35px rgba(30,55,90,.08);
+  --bg:#f5f7fb;--panel:#fff;--panel2:#edf2f9;
+  --text:#17243a;--muted:#687790;--border:rgba(40,65,100,.14);
+  --user:#e5efff;--shadow:0 12px 35px rgba(30,55,90,.08);
 }
-
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  height:100dvh;
-  overflow:hidden;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  margin:0;height:100dvh;overflow:hidden;background:var(--bg);
+  color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-
+button:disabled{opacity:.5;cursor:not-allowed}
 .app{height:100dvh;display:flex;overflow:hidden}
-
 .sidebar{
-  width:285px;
-  flex-shrink:0;
-  background:var(--panel);
-  border-right:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-  padding:18px 14px;
-  z-index:5;
-  transition:transform .25s;
+  width:285px;flex-shrink:0;background:var(--panel);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  padding:18px 14px;z-index:5;transition:transform .25s;
 }
-
-.brand{
-  display:flex;
-  align-items:center;
-  gap:11px;
-  padding:3px 8px 21px;
-}
-
-.logo{
-  width:43px;
-  height:43px;
-  object-fit:contain;
-  border-radius:13px;
-}
-
+.brand{display:flex;align-items:center;gap:11px;padding:3px 8px 21px}
+.logo{width:43px;height:43px;object-fit:contain;border-radius:13px}
 .brand-name{font-size:18px;font-weight:760;letter-spacing:.35px}
 .brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
-
 .new-chat{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:100%;
-  padding:12px 14px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:var(--panel2);
-  color:var(--text);
-  font-weight:650;
-  text-align:left;
+  display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;
+  border:1px solid var(--border);border-radius:12px;background:var(--panel2);
+  color:var(--text);font-weight:650;text-align:left;
 }
-
 .new-chat:hover,.tool:hover,.history-item:hover{background:var(--panel2)}
-
 .history-heading{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  color:var(--muted);
-  font-size:11px;
-  font-weight:750;
-  letter-spacing:1px;
-  margin:23px 8px 9px;
+  display:flex;align-items:center;justify-content:space-between;color:var(--muted);
+  font-size:11px;font-weight:750;letter-spacing:1px;margin:23px 8px 9px;
 }
-
 .search-wrap{position:relative;margin:0 2px 9px}
 .search-wrap span{position:absolute;left:11px;top:9px;color:var(--muted)}
-
 .history-search{
-  width:100%;
-  padding:9px 10px 9px 32px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:var(--bg);
-  color:var(--text);
-  outline:0;
-  font-size:12px;
+  width:100%;padding:9px 10px 9px 32px;border:1px solid var(--border);
+  border-radius:9px;background:var(--bg);color:var(--text);outline:0;font-size:12px;
 }
-
 .history-search:focus{border-color:var(--accent)}
-
 .history{flex:1;overflow:auto;min-height:70px}
-
 .history-item{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:10px;
-  border-radius:9px;
-  color:var(--muted);
-  font-size:13px;
-  cursor:pointer;
-  min-width:0;
-  user-select:none;
-  position:relative;
+  display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;
+  color:var(--muted);font-size:13px;cursor:pointer;min-width:0;
+  user-select:none;position:relative;
 }
-
 .history-item.active{background:var(--panel2);color:var(--text)}
 .history-item .history-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-
 .side-bottom{border-top:1px solid var(--border);padding-top:11px}
-
 .tool{
-  width:100%;
-  padding:10px;
-  background:transparent;
-  color:var(--muted);
-  border:0;
-  border-radius:9px;
-  text-align:left;
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-size:13px;
+  width:100%;padding:10px;background:transparent;color:var(--muted);
+  border:0;border-radius:9px;text-align:left;display:flex;align-items:center;
+  gap:11px;font-size:13px;
 }
-
 .profile{display:flex;align-items:center;gap:10px;padding:13px 8px 2px}
-
 .avatar{
-  width:33px;
-  height:33px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
+  width:33px;height:33px;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:#06111e;
-  font-weight:800;
+  color:#06111e;font-weight:800;
 }
-
 .profile small{display:block;color:var(--muted);margin-top:3px}
-
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-
 .topbar{
-  height:65px;
-  flex-shrink:0;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 22px;
+  height:65px;flex-shrink:0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;
 }
-
 .top-left{display:flex;align-items:center;gap:11px}
 .mobile-logo{display:none;width:34px;height:34px;object-fit:contain}
 .top-title{font-size:14px;font-weight:720}
 .top-right{display:flex;gap:8px}
-
 .icon-btn{
-  width:38px;
-  height:38px;
-  border-radius:11px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  color:var(--text);
-  font-size:17px;
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font-size:17px;
 }
-
 .icon-btn:hover{background:var(--panel2)}
-
 .chat-area{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:28px 18px 24px}
 .chat-content{width:100%;max-width:820px;min-width:0;margin:0 auto;min-height:100%}
-
 .welcome{
-  min-height:64vh;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:22px 10px;
+  min-height:64vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:22px 10px;
 }
-
 .welcome-logo{width:69px;height:69px;object-fit:contain;margin-bottom:19px;border-radius:19px}
 .welcome h1{font-size:clamp(27px,5vw,37px);margin:0 0 10px;letter-spacing:-1px}
-.gradient{background:linear-gradient(100deg,#5bc4ff,#9588ff);color:transparent;background-clip:text}
+.gradient{
+  background:linear-gradient(100deg,#5bc4ff,#9588ff);
+  color:transparent;background-clip:text;
+}
 .welcome p{color:var(--muted);font-size:14px;line-height:1.7;max-width:530px;margin:0}
-
 .suggestions{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  width:min(100%,650px);
-  margin-top:29px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;width:min(100%,650px);margin-top:29px;
 }
-
 .suggestion{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:13px;
-  text-align:left;
-  color:var(--text);
-  font-size:12.5px;
-  line-height:1.5;
-  transition:border-color .2s,transform .2s;
+  background:var(--panel);border:1px solid var(--border);border-radius:13px;
+  padding:13px;text-align:left;color:var(--text);font-size:12.5px;
+  line-height:1.5;transition:border-color .2s,transform .2s;
 }
-
 .suggestion:hover{border-color:var(--accent);transform:translateY(-1px)}
 .suggestion strong{display:block;margin-bottom:4px;font-size:13px}
 .welcome-note{font-size:11px;color:var(--muted);margin-top:16px}
-
-.message{display:flex;gap:12px;width:100%;min-width:0;margin:23px 0;align-items:flex-start}
+.message{
+  display:flex;gap:12px;width:100%;min-width:0;margin:23px 0;align-items:flex-start;
+}
 .message.user{justify-content:flex-end}
-
 .msg-avatar{
-  width:31px;
-  height:31px;
-  flex-shrink:0;
-  border-radius:10px;
-  display:grid;
-  place-items:center;
-  background:var(--panel2);
-  font-size:12px;
-  font-weight:750;
+  width:31px;height:31px;flex-shrink:0;border-radius:10px;
+  display:grid;place-items:center;background:var(--panel2);
+  font-size:12px;font-weight:750;
 }
-
 .message>div:not(.msg-avatar){flex:0 1 auto;width:max-content;max-width:calc(100% - 43px);min-width:0}
-
 .bubble{
-  display:block;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  padding:12px 15px;
-  border:1px solid var(--border);
-  border-radius:15px;
-  background:var(--panel);
-  font-size:14px;
-  line-height:1.72;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  display:block;width:100%;max-width:100%;min-width:0;padding:12px 15px;
+  border:1px solid var(--border);border-radius:15px;background:var(--panel);
+  font-size:14px;line-height:1.72;white-space:pre-wrap;overflow-wrap:anywhere;
 }
-
 .message.user .bubble{background:var(--user);border-color:rgba(120,165,220,.15)}
-.bubble pre{overflow-x:auto;padding:12px;background:#070c15;color:#dceaff;border-radius:9px}
+.bubble pre{
+  overflow-x:auto;padding:12px;background:#070c15;color:#dceaff;border-radius:9px;
+  white-space:pre;max-width:100%;
+}
 .bubble code{font-family:ui-monospace,monospace}
-.msg-actions{display:flex;gap:7px;margin-top:7px}
+.bubble h1,.bubble h2,.bubble h3,.bubble h4{line-height:1.35;margin:17px 0 8px}
+.bubble h1{font-size:1.35em}.bubble h2{font-size:1.25em}
+.bubble h3{font-size:1.15em}.bubble h4{font-size:1.05em}
+.bubble ul,.bubble ol{padding-left:23px;margin:8px 0}
+.bubble li{margin:4px 0}
+.bubble a{color:var(--accent);text-decoration:underline;overflow-wrap:anywhere}
+.bubble hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+.vamnex-table-wrap{max-width:100%;overflow-x:auto;margin:12px 0}
+.bubble table{border-collapse:collapse;width:100%;font-size:13px;min-width:300px}
+.bubble th,.bubble td{border:1px solid var(--border);padding:8px;text-align:left}
+.bubble th{background:var(--panel2)}
+.msg-actions{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
 .msg-actions button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:4px 6px}
 .msg-actions button:hover{color:var(--accent)}
 .typing{color:var(--muted);font-size:13px;padding:12px}
-
 .composer-wrap{
-  flex-shrink:0;
-  padding:10px 18px 15px;
+  flex-shrink:0;padding:10px 18px 15px;
   background:linear-gradient(transparent,var(--bg) 25%);
 }
-
 .composer{max-width:820px;margin:auto}
-
 .input-box{
-  width:100%;
-  min-width:0;
-  border:1px solid var(--border);
-  background:var(--panel);
-  border-radius:18px;
-  padding:9px 12px 8px;
-  box-shadow:var(--shadow);
+  width:100%;min-width:0;border:1px solid var(--border);background:var(--panel);
+  border-radius:18px;padding:9px 12px 8px;box-shadow:var(--shadow);
 }
-
 .input-box:focus-within{border-color:rgba(84,186,255,.5)}
-
 #messageInput{
-  display:block;
-  width:100%;
-  min-width:0;
-  height:32px;
-  min-height:32px;
-  max-height:150px;
-  resize:none;
-  overflow-y:auto;
-  white-space:pre-wrap;
-  overflow-wrap:break-word;
-  background:transparent;
-  border:0;
-  outline:0;
-  color:var(--text);
-  font-size:15px;
-  line-height:1.5;
-  padding:6px 4px;
+  display:block;width:100%;min-width:0;height:32px;min-height:32px;max-height:150px;
+  resize:none;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;
+  background:transparent;border:0;outline:0;color:var(--text);
+  font-size:15px;line-height:1.5;padding:6px 4px;
 }
-
 #messageInput::placeholder{color:var(--muted)}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
 .composer-tools{display:flex;align-items:center;gap:8px}
 .composer-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
-
 .composer-btn{
-  width:35px;
-  height:35px;
-  border-radius:10px;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  font-size:18px;
+  width:35px;height:35px;border-radius:10px;border:0;
+  background:transparent;color:var(--muted);font-size:18px;
 }
-
 .composer-btn:hover{background:var(--panel2);color:var(--text)}
-
 .attach-btn{
-  width:46px;
-  height:46px;
-  min-width:46px;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:24px;
+  width:46px;height:46px;min-width:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
 }
-
 .voice-btn{
-  width:42px;
-  height:42px;
-  min-width:42px;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:transparent;
+  width:42px;height:42px;min-width:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:transparent;
 }
-
 .send-btn{
-  width:38px;
-  height:38px;
-  border:0;
-  border-radius:13px;
+  width:38px;height:38px;border:0;border-radius:13px;
   background:linear-gradient(135deg,#56bdff,#8278ff);
-  color:#06111e;
-  font-size:19px;
-  font-weight:800;
+  color:#06111e;font-size:19px;font-weight:800;
 }
-
 .send-btn:disabled{opacity:.45;cursor:not-allowed}
 #fileInput,#cameraInput{display:none}
 .file-preview{font-size:12px;color:var(--accent);padding:4px 5px;display:none}
 .footer-note{text-align:center;font-size:10px;color:var(--muted);margin-top:9px}
-
 .overlay{display:none}
-
-/* General modal */
 .modal-backdrop{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#0009;
-  z-index:20;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
+  display:none;position:fixed;inset:0;background:#0009;z-index:20;
+  align-items:center;justify-content:center;padding:18px;
 }
-
 .modal{
-  width:min(100%,920px);
-  height:min(86vh,720px);
-  overflow:hidden;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  box-shadow:var(--shadow);
-  display:flex;
-  flex-direction:column;
+  width:min(100%,920px);height:min(86vh,720px);overflow:hidden;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;
 }
-
 .settings-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:19px 22px;
-  border-bottom:1px solid var(--border);
-  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:19px 22px;border-bottom:1px solid var(--border);flex-shrink:0;
 }
-
 .settings-header h2{font-size:19px;margin:0}
 .settings-close{
   width:34px;height:34px;border:0;border-radius:9px;
   background:var(--panel2);color:var(--text);font-size:19px;
 }
-
 .settings-layout{display:flex;flex:1;min-height:0}
-
 .settings-nav{
-  width:225px;
-  flex-shrink:0;
-  padding:15px 11px;
-  border-right:1px solid var(--border);
-  overflow-y:auto;
+  width:225px;flex-shrink:0;padding:15px 11px;
+  border-right:1px solid var(--border);overflow-y:auto;
 }
-
 .settings-nav button{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  text-align:left;
-  padding:11px 12px;
-  margin-bottom:4px;
-  border:0;
-  border-radius:9px;
-  background:transparent;
-  color:var(--muted);
-  font-size:13px;
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+  padding:11px 12px;margin-bottom:4px;border:0;border-radius:9px;
+  background:transparent;color:var(--muted);font-size:13px;
 }
-
-.settings-nav button:hover{background:var(--panel2);color:var(--text)}
-.settings-nav button.active{background:var(--panel2);color:var(--text);font-weight:700}
-
+.settings-nav button:hover,.settings-nav button.active{background:var(--panel2);color:var(--text)}
+.settings-nav button.active{font-weight:700}
 .settings-content{flex:1;min-width:0;overflow-y:auto;padding:23px 25px}
-
 .settings-panel{display:none}
 .settings-panel.active{display:block}
-
 .settings-panel h3{font-size:19px;margin:0 0 7px}
 .settings-description{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 21px}
-
 .setting-group{
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:15px;
-  margin-bottom:13px;
+  border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:13px;
 }
-
 .setting-group h4{font-size:13px;margin:0 0 6px}
 .setting-group p{font-size:12px;color:var(--muted);line-height:1.65;margin:5px 0 0}
-
 .setting-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  padding:10px 0;
-  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;padding:10px 0;border-bottom:1px solid var(--border);
 }
-
 .setting-row:last-child{border-bottom:0}
 .setting-row strong{font-size:13px;font-weight:600}
 .setting-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
-
 .setting-control{max-width:230px;width:42%;flex-shrink:0}
-
-.setting-control input:not([type=checkbox]),
-.setting-control select,
-.settings-content input[type=text],
-.settings-content input[type=url],
-.settings-content select,
-.settings-content textarea{
-  width:100%;
-  padding:10px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:var(--bg);
-  color:var(--text);
-  outline:0;
-  font-size:12px;
+.setting-control input:not([type=checkbox]),.setting-control select,
+.settings-content input[type=text],.settings-content input[type=url],
+.settings-content select,.settings-content textarea{
+  width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;
+  background:var(--bg);color:var(--text);outline:0;font-size:12px;
 }
-
-.settings-content input:focus,
-.settings-content select:focus,
+.settings-content input:focus,.settings-content select:focus,
 .settings-content textarea:focus{border-color:var(--accent)}
-
 .setting-control input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-
 .settings-action{
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:var(--panel2);
-  color:var(--text);
-  padding:9px 12px;
-  font-size:12px;
-  white-space:nowrap;
+  border:1px solid var(--border);border-radius:9px;background:var(--panel2);
+  color:var(--text);padding:9px 12px;font-size:12px;white-space:nowrap;
 }
-
 .settings-action:hover{border-color:var(--accent)}
 .settings-action.primary{background:var(--accent);color:#06111e;border-color:transparent;font-weight:700}
 .settings-action.danger{color:#ff8585}
-
 .status-pill{
-  display:inline-block;
-  font-size:10px;
-  padding:5px 8px;
-  border-radius:20px;
-  background:var(--panel2);
-  color:var(--muted);
+  display:inline-block;font-size:10px;padding:5px 8px;border-radius:20px;
+  background:var(--panel2);color:var(--muted);
 }
-
-.status-pill.pending{color:#e9b85f}
-.status-pill.ready{color:#6fd7a1}
-
+.status-pill.pending{color:#e9b85f}.status-pill.ready{color:#6fd7a1}
 .account-card{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  padding:17px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;padding:17px;
+  border:1px solid var(--border);border-radius:13px;margin-bottom:14px;
 }
-
 .account-avatar{
-  width:48px;height:48px;border-radius:50%;
-  display:grid;place-items:center;
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--accent),var(--accent2));
   color:#06111e;font-size:20px;font-weight:800;
 }
-
 .account-info strong{font-size:14px}
 .account-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-
 .settings-note{
-  padding:12px 14px;
-  border-radius:10px;
-  background:var(--panel2);
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.65;
-  margin-top:12px;
+  padding:12px 14px;border-radius:10px;background:var(--panel2);
+  color:var(--muted);font-size:11px;line-height:1.65;margin-top:12px;
 }
-
 .settings-content textarea{min-height:95px;resize:vertical}
-
 .modal-actions{
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-  padding:13px 22px;
-  border-top:1px solid var(--border);
-  flex-shrink:0;
+  display:flex;justify-content:flex-end;gap:8px;padding:13px 22px;
+  border-top:1px solid var(--border);flex-shrink:0;
 }
-
 .modal-actions button{
-  padding:9px 14px;
-  border-radius:9px;
-  border:1px solid var(--border);
-  background:var(--panel2);
-  color:var(--text);
+  padding:9px 14px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);
 }
-
-.modal-actions .primary{
-  background:var(--accent);
-  color:#06111e;
-  border:0;
-  font-weight:700;
-}
-
+.modal-actions .primary{background:var(--accent);color:#06111e;border:0;font-weight:700}
 .toast{
-  position:fixed;
-  bottom:92px;
-  left:50%;
-  transform:translateX(-50%);
-  background:var(--panel2);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:10px 15px;
-  font-size:12px;
-  display:none;
-  z-index:30;
-  max-width:90vw;
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%);
+  background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 15px;font-size:12px;display:none;z-index:30;max-width:90vw;
 }
-
 .menu-pop{
-  position:fixed;
-  z-index:25;
-  display:none;
-  min-width:155px;
-  padding:6px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:11px;
-  box-shadow:var(--shadow);
+  position:fixed;z-index:25;display:none;min-width:155px;padding:6px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;box-shadow:var(--shadow);
 }
-
 .menu-pop button{
-  width:100%;
-  text-align:left;
-  border:0;
-  background:transparent;
-  color:var(--text);
-  padding:9px 13px;
-  border-radius:9px;
-  font-size:13px;
+  width:100%;text-align:left;border:0;background:transparent;color:var(--text);
+  padding:9px 13px;border-radius:9px;font-size:13px;
 }
-
 .menu-pop button:hover{background:var(--panel2)}
 .menu-pop button.delete{color:#ff8585}
-
 @media(max-width:760px){
   .sidebar{
-    position:fixed;left:0;top:0;bottom:0;
-    transform:translateX(-105%);
-    width:285px;
-    box-shadow:var(--shadow);
+    position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);
+    width:285px;box-shadow:var(--shadow);
   }
-
   .sidebar.open{transform:translateX(0)}
   .overlay{position:fixed;inset:0;background:#0008;z-index:4}
   .overlay.show{display:block}
@@ -646,39 +323,24 @@ button{cursor:pointer}
   .welcome{min-height:58vh}
   .bubble{font-size:13.5px}
   .message{margin:19px 0}
-
   .modal-backdrop{padding:8px}
   .modal{height:94vh;width:100%;border-radius:14px}
   .settings-header{padding:14px 16px}
   .settings-layout{flex-direction:column}
   .settings-nav{
-    width:100%;
-    display:flex;
-    gap:5px;
-    overflow-x:auto;
-    overflow-y:hidden;
-    border-right:0;
-    border-bottom:1px solid var(--border);
-    padding:9px;
-    flex-shrink:0;
+    width:100%;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
+    border-right:0;border-bottom:1px solid var(--border);padding:9px;flex-shrink:0;
   }
-
   .settings-nav button{
-    width:auto;
-    flex-shrink:0;
-    white-space:nowrap;
-    padding:9px 11px;
-    margin:0;
-    font-size:11px;
+    width:auto;flex-shrink:0;white-space:nowrap;padding:9px 11px;
+    margin:0;font-size:11px;
   }
-
   .settings-content{padding:16px 13px}
   .setting-group{padding:12px}
   .setting-row{gap:8px}
   .setting-control{width:44%}
   .modal-actions{padding:11px 14px}
 }
-
 @media(max-width:400px){
   .settings-nav button{font-size:10px;padding:8px}
   .setting-row strong{font-size:12px}
@@ -690,38 +352,25 @@ button{cursor:pointer}
 
 <body>
 <div class="app">
-
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="logo" src="kkr-logo.png" alt="VAMNEX logo">
-      <div>
-        <div class="brand-name">VAMNEX AI</div>
-        <div class="brand-sub">Your personal AI space</div>
-      </div>
+      <div><div class="brand-name">VAMNEX AI</div><div class="brand-sub">Your personal AI space</div></div>
     </div>
-
     <button class="new-chat" id="newChat">＋ New chat</button>
-
     <div class="history-heading"><span>RECENT CHATS</span></div>
-
     <div class="search-wrap">
       <span>⌕</span>
       <input class="history-search" id="historySearch" type="search" placeholder="Search conversations...">
     </div>
-
     <div class="history" id="history"></div>
-
     <div class="side-bottom">
       <button class="tool" id="themeButton">◐ <span>Appearance</span></button>
       <button class="tool" id="exportButton">⇩ <span>Export conversation</span></button>
       <button class="tool" id="settingsButton">⚙ <span>Settings</span></button>
-
       <div class="profile">
         <div class="avatar" id="sidebarAvatar">V</div>
-        <div>
-          <strong style="font-size:13px">Guest account</strong>
-          <small>Temporary session</small>
-        </div>
+        <div><strong style="font-size:13px">Guest account</strong><small>Temporary session</small></div>
       </div>
     </div>
   </aside>
@@ -735,33 +384,27 @@ button{cursor:pointer}
         <img class="mobile-logo" src="kkr-logo.png" alt="VAMNEX logo">
         <div class="top-title">VAMNEX AI</div>
       </div>
-
       <div class="top-right">
         <button class="icon-btn" id="newChatTop" title="New chat">＋</button>
         <button class="icon-btn" id="themeTop" title="Change theme">◐</button>
       </div>
     </header>
 
-    <section class="chat-area" id="chatArea">
-      <div class="chat-content" id="chatContent"></div>
-    </section>
+    <section class="chat-area" id="chatArea"><div class="chat-content" id="chatContent"></div></section>
 
     <div class="composer-wrap">
       <div class="composer">
         <div class="input-box">
           <div class="file-preview" id="filePreview"></div>
-
           <textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea>
-
           <div class="composer-bottom">
             <div class="composer-tools">
-              <button class="composer-btn attach-btn" id="attachButton" title="Attach files">
+              <button class="composer-btn attach-btn" id="attachButton" title="Attach TXT files">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                   <path d="M12 5v14M5 12h14"/>
                 </svg>
               </button>
             </div>
-
             <div class="composer-actions">
               <button class="composer-btn voice-btn" id="voiceButton" title="Speak your message">
                 <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -769,17 +412,14 @@ button{cursor:pointer}
                   <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
                 </svg>
               </button>
-
               <button class="send-btn" id="sendButton" title="Send message">↑</button>
             </div>
           </div>
         </div>
-
         <div class="footer-note">VAMNEX AI can help with ideas, learning, work and everyday questions.</div>
       </div>
-
-      <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx">
-      <input type="file" id="cameraInput" accept="image/*" capture="environment">
+      <input type="file" id="fileInput" accept=".txt,text/plain">
+      <input type="file" id="cameraInput" accept=".txt,text/plain">
     </div>
   </main>
 </div>
@@ -787,14 +427,11 @@ button{cursor:pointer}
 <!-- SETTINGS -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-
     <div class="settings-header">
       <h2>Settings</h2>
       <button class="settings-close" id="closeSettings" aria-label="Close settings">×</button>
     </div>
-
     <div class="settings-layout">
-
       <nav class="settings-nav" aria-label="Settings navigation">
         <button class="active" data-settings-tab="account">👤 Account</button>
         <button data-settings-tab="general">⚙ General</button>
@@ -804,390 +441,162 @@ button{cursor:pointer}
         <button data-settings-tab="notifications">♧ Notifications</button>
         <button data-settings-tab="help">ⓘ Help & Support</button>
       </nav>
-
       <div class="settings-content">
 
-        <!-- ACCOUNT -->
         <section class="settings-panel active" id="panel-account">
           <h3>Account</h3>
           <p class="settings-description">Manage your VAMNEX AI account and sign-in preferences.</p>
-
           <div class="account-card">
             <div class="account-avatar" id="accountAvatar">V</div>
-            <div class="account-info">
-              <strong id="accountName">Guest account</strong>
-              <small id="accountEmail">Not signed in · Temporary session</small>
+            <div class="account-info"><strong id="accountName">Guest account</strong><small id="accountEmail">Not signed in · Temporary session</small></div>
+          </div>
+          <div class="setting-group">
+            <h4>Email account</h4>
+            <p>Create a VAMNEX AI account or sign in to access your conversations across devices.</p>
+            <div style="margin-top:12px">
+              <input id="authName" type="text" placeholder="Your name (for registration)" style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+              <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+              <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;padding:11px;margin-bottom:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="settings-action primary" id="emailSignInButton">Sign in</button>
+                <button class="settings-action" id="emailRegisterButton">Create account</button>
+                <button class="settings-action" id="resetPasswordButton">Forgot password?</button>
+              </div>
+              <p id="authMessage" style="margin-top:10px;overflow-wrap:anywhere"></p>
             </div>
           </div>
-
           <div class="setting-group">
-  <h4>Email account</h4>
-  <p>Create a VAMNEX AI account or sign in to access your conversations across devices.</p>
-
-  <div style="margin-top:12px">
-    <input id="authName" type="text" placeholder="Your name (for registration)"
-      style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
-
-    <input id="authEmail" type="email" placeholder="Email address"
-      autocomplete="email"
-      style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
-
-    <input id="authPassword" type="password" placeholder="Password"
-      autocomplete="current-password"
-      style="width:100%;padding:11px;margin-bottom:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="settings-action primary" id="emailSignInButton">Sign in</button>
-      <button class="settings-action" id="emailRegisterButton">Create account</button>
-      <button class="settings-action" id="resetPasswordButton">Forgot password?</button>
-    </div>
-
-    <p id="authMessage" style="margin-top:10px;overflow-wrap:anywhere"></p>
-  </div>
-</div>
-
-<div class="setting-group">
-  <h4>Google account</h4>
-  <p>Use your Google account to sign in and synchronize your conversations.</p>
-  <div style="margin-top:12px">
-    <button class="settings-action primary" id="googleSignInButton">Continue with Google</button>
-  </div>
-</div>
-
+            <h4>Google account</h4>
+            <p>Use your Google account to sign in and synchronize your conversations.</p>
+            <div style="margin-top:12px"><button class="settings-action primary" id="googleSignInButton">Continue with Google</button></div>
+          </div>
           <div class="setting-group">
             <h4>Account management</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Switch account</strong>
-                <small>Choose another Google account.</small>
-              </div>
-              <button class="settings-action" id="switchAccountButton">Switch</button>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Sign out</strong>
-                <small>Sign out from your connected account.</small>
-              </div>
-              <button class="settings-action" id="signOutButton">Sign out</button>
-            </div>
+            <div class="setting-row"><div><strong>Switch account</strong><small>Choose another Google account.</small></div><button class="settings-action" id="switchAccountButton">Switch</button></div>
+            <div class="setting-row"><div><strong>Sign out</strong><small>Sign out from your connected account.</small></div><button class="settings-action" id="signOutButton">Sign out</button></div>
           </div>
-
-          <div class="settings-note">
-            Currently using VAMNEX AI as a guest. Google sign-in, account switching and account sign-out will become functional after Firebase setup. No Gmail account is connected yet.
-          </div>
+          <div class="settings-note">Your account uses Firebase Authentication. When signed in, your conversations are synchronized through Cloud Firestore. Guest conversations are stored temporarily in this browser session.</div>
         </section>
 
-        <!-- GENERAL -->
         <section class="settings-panel" id="panel-general">
           <h3>General</h3>
           <p class="settings-description">Customize the appearance and general experience of VAMNEX AI.</p>
-
           <div class="setting-group">
             <h4>Appearance</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Theme</strong>
-                <small>Choose how VAMNEX AI looks.</small>
-              </div>
-              <div class="setting-control">
-                <select id="themePreference">
-                  <option value="dark">Dark</option>
-                  <option value="light">Light</option>
-                  <option value="system">System</option>
-                </select>
-              </div>
-            </div>
+            <div class="setting-row"><div><strong>Theme</strong><small>Choose how VAMNEX AI looks.</small></div><div class="setting-control"><select id="themePreference"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div></div>
           </div>
-
           <div class="setting-group">
             <h4>Language preferences</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Interface language</strong>
-                <small>Language used for app labels and navigation where translations are available.</small>
-              </div>
-              <div class="setting-control">
-                <select id="interfaceLanguage">
-                  <option value="en">English</option>
-                  <option value="te">Telugu (preference)</option>
-                  <option value="ta">Tamil (preference)</option>
-                  <option value="hi">Hindi (preference)</option>
-                </select>
-              </div>
-            </div>
-
+            <div class="setting-row"><div><strong>Interface language</strong><small>Language used for app labels and navigation where translations are available.</small></div><div class="setting-control"><select id="interfaceLanguage"><option value="en">English</option><option value="te">Telugu (preference)</option><option value="ta">Tamil (preference)</option><option value="hi">Hindi (preference)</option></select></div></div>
             <p>The current interface is displayed in English. Other language interface translations can be added separately.</p>
           </div>
-
           <div class="setting-group">
             <h4>Personalization</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Response style</strong>
-                <small>Choose the default level of detail in AI answers.</small>
-              </div>
-              <div class="setting-control">
-                <select id="responsePreference">
-                  <option value="adaptive">Adaptive (recommended)</option>
-                  <option value="concise">Concise</option>
-                  <option value="detailed">Detailed</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Use natural emojis</strong>
-                <small>Allow occasional relevant emojis in responses.</small>
-              </div>
-              <div class="setting-control">
-                <input type="checkbox" id="emojiPreference">
-              </div>
-            </div>
+            <div class="setting-row"><div><strong>Response style</strong><small>Choose the default level of detail in AI answers.</small></div><div class="setting-control"><select id="responsePreference"><option value="adaptive">Adaptive (recommended)</option><option value="concise">Concise</option><option value="detailed">Detailed</option></select></div></div>
+            <div class="setting-row"><div><strong>Use natural emojis</strong><small>Allow occasional relevant emojis in responses.</small></div><div class="setting-control"><input type="checkbox" id="emojiPreference"></div></div>
           </div>
         </section>
 
-        <!-- VOICE -->
         <section class="settings-panel" id="panel-voice">
           <h3>Voice</h3>
           <p class="settings-description">Configure voice input and spoken AI responses.</p>
-
           <div class="setting-group">
             <h4>Voice input</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Voice input language</strong>
-                <small>Choose the language you speak when using the microphone.</small>
-              </div>
-              <div class="setting-control">
-                <select id="voiceLanguage">
-                  <option value="auto">Auto / browser default</option>
-                  <option value="en-IN">English (India)</option>
-                  <option value="te-IN">Telugu</option>
-                  <option value="ta-IN">Tamil</option>
-                  <option value="hi-IN">Hindi</option>
-                  <option value="kn-IN">Kannada</option>
-                  <option value="ml-IN">Malayalam</option>
-                  <option value="ur-IN">Urdu</option>
-                  <option value="en-US">English (US)</option>
-                </select>
-              </div>
-            </div>
+            <div class="setting-row"><div><strong>Voice input language</strong><small>Choose the language you speak when using the microphone.</small></div><div class="setting-control"><select id="voiceLanguage">
+              <option value="auto">Auto / browser default</option><option value="en-IN">English (India)</option><option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="ur-IN">Urdu</option><option value="en-US">English (US)</option>
+            </select></div></div>
           </div>
-
           <div class="setting-group">
             <h4>Voice playback</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Read AI replies aloud</strong>
-                <small>Automatically speak each AI response.</small>
-              </div>
-              <div class="setting-control">
-                <input type="checkbox" id="speakReplies">
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Speech rate</strong>
-                <small>Adjust the speed of spoken responses.</small>
-              </div>
-              <div class="setting-control">
-                <select id="speechRate">
-                  <option value="0.8">Slow</option>
-                  <option value="1" selected>Normal</option>
-                  <option value="1.2">Fast</option>
-                  <option value="1.4">Very fast</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Test voice playback</strong>
-                <small>Check whether your browser supports speech.</small>
-              </div>
-              <button class="settings-action" id="testVoiceButton">Test voice</button>
-            </div>
+            <div class="setting-row"><div><strong>Read AI replies aloud</strong><small>Automatically speak each AI response.</small></div><div class="setting-control"><input type="checkbox" id="speakReplies"></div></div>
+            <div class="setting-row"><div><strong>Speech rate</strong><small>Adjust the speed of spoken responses.</small></div><div class="setting-control"><select id="speechRate"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option><option value="1.4">Very fast</option></select></div></div>
+            <div class="setting-row"><div><strong>Test voice playback</strong><small>Check whether your browser supports speech.</small></div><button class="settings-action" id="testVoiceButton">Test voice</button></div>
           </div>
-
-          <div class="settings-note">
-            Voice recognition and speech playback depend on browser and device support. Chrome generally provides good support.
-          </div>
+          <div class="settings-note">Voice recognition and speech playback depend on browser and device support. Chrome generally provides good support.</div>
         </section>
 
-        <!-- SECURITY -->
         <section class="settings-panel" id="panel-security">
           <h3>Security & Privacy</h3>
-          <p class="settings-description">Understand how your current guest session and future account data are handled.</p>
-
+          <p class="settings-description">Understand how your current session and account data are handled.</p>
           <div class="setting-group">
             <h4>Current session</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Session type</strong>
-                <small>Your current conversations are stored temporarily in this browser tab session.</small>
-              </div>
-              <span class="status-pill ready">Guest session</span>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Account privacy</strong>
-                <small>No Google account is currently connected.</small>
-              </div>
-              <span class="status-pill pending">Guest mode</span>
-            </div>
+            <div class="setting-row"><div><strong>Session type</strong><small id="sessionTypeDescription">Your current conversations are stored temporarily in this browser session.</small></div><span class="status-pill ready" id="sessionTypeBadge">Guest session</span></div>
+            <div class="setting-row"><div><strong>Account status</strong><small id="accountPrivacyDescription">Sign in to synchronize conversations across devices.</small></div><span class="status-pill pending" id="accountPrivacyBadge">Guest mode</span></div>
           </div>
-
           <div class="setting-group">
             <h4>Data privacy</h4>
-            <p>Guest conversation history is stored in sessionStorage in your browser. It is not synchronized to a VAMNEX AI account. Closing the browser tab normally ends the session, although browser session-restoration behavior can vary.</p>
-            <p>Your messages are sent to the configured Cloudflare Worker when you use the AI chat. The Worker and its AI provider process those requests. Avoid sharing passwords, payment details or other sensitive information.</p>
+            <p>Guest conversation history is stored in sessionStorage in your browser. Signed-in conversations are stored in your VAMNEX AI Firestore account.</p>
+            <p>Your messages are sent to the configured Cloudflare Worker. The Worker and its AI provider process those requests. Avoid sharing passwords, payment details or other sensitive information.</p>
           </div>
-
           <div class="setting-group">
             <h4>Account security</h4>
-            <p>Google authentication, account-specific access controls and cloud account security will be configured during the Firebase integration stage.</p>
-            <span class="status-pill pending">Firebase setup pending</span>
+            <p>VAMNEX AI uses Firebase Authentication and Cloud Firestore for account access and conversation synchronization.</p>
+            <span class="status-pill ready">Firebase integration enabled</span>
           </div>
         </section>
 
-        <!-- STORAGE -->
         <section class="settings-panel" id="panel-storage">
           <h3>Data & Storage</h3>
-          <p class="settings-description">Export or manage the conversations stored in your current guest session.</p>
-
+          <p class="settings-description">Export or manage the conversations stored in your guest session or account.</p>
           <div class="setting-group">
             <h4>Conversation export</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Export current conversation</strong>
-                <small>Download the open conversation as a text file.</small>
-              </div>
-              <button class="settings-action" id="exportCurrentButton">Export</button>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Export all conversations</strong>
-                <small>Download all conversations in the current session.</small>
-              </div>
-              <button class="settings-action" id="exportAllButton">Export all</button>
-            </div>
+            <div class="setting-row"><div><strong>Export current conversation</strong><small>Download the open conversation as a text file.</small></div><button class="settings-action" id="exportCurrentButton">Export</button></div>
+            <div class="setting-row"><div><strong>Export all conversations</strong><small>Download all conversations available in this session or account.</small></div><button class="settings-action" id="exportAllButton">Export all</button></div>
           </div>
-
           <div class="setting-group">
             <h4>Manage conversations</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Delete current conversation</strong>
-                <small>Delete only the conversation currently open.</small>
-              </div>
-              <button class="settings-action danger" id="deleteCurrentButton">Delete</button>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Clear all guest conversations</strong>
-                <small>Remove all conversations stored in this session.</small>
-              </div>
-              <button class="settings-action danger" id="clearAllButton">Clear all</button>
-            </div>
+            <div class="setting-row"><div><strong>Delete current conversation</strong><small>Delete only the conversation currently open.</small></div><button class="settings-action danger" id="deleteCurrentButton">Delete</button></div>
+            <div class="setting-row"><div><strong>Clear all conversations</strong><small>Remove all conversations from this session or account.</small></div><button class="settings-action danger" id="clearAllButton">Clear all</button></div>
           </div>
-
           <div class="setting-group">
             <h4>Cloud synchronization</h4>
-            <p>Synchronize conversations across devices using your Google account. This requires Firebase Authentication and Cloud Firestore integration.</p>
-            <div style="margin-top:10px">
-              <span class="status-pill pending">Available after Firebase setup</span>
-            </div>
+            <p>Signed-in conversations are synchronized using Firebase Authentication and Cloud Firestore.</p>
+            <div style="margin-top:10px"><span class="status-pill ready">Firebase connected</span></div>
           </div>
         </section>
 
-        <!-- NOTIFICATIONS -->
         <section class="settings-panel" id="panel-notifications">
           <h3>Notifications</h3>
           <p class="settings-description">Manage browser notification permission and your notification preference.</p>
-
           <div class="setting-group">
             <h4>Browser notifications</h4>
-
-            <div class="setting-row">
-              <div>
-                <strong>Notification permission</strong>
-                <small id="notificationStatus">Checking browser permission...</small>
-              </div>
-              <button class="settings-action" id="notificationPermissionButton">Enable</button>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Allow notifications</strong>
-                <small>Save your preference for future notification features.</small>
-              </div>
-              <div class="setting-control">
-                <input type="checkbox" id="notificationsEnabled">
-              </div>
-            </div>
+            <div class="setting-row"><div><strong>Notification permission</strong><small id="notificationStatus">Checking browser permission...</small></div><button class="settings-action" id="notificationPermissionButton">Enable</button></div>
+            <div class="setting-row"><div><strong>Allow notifications</strong><small>Save your preference for future notification features.</small></div><div class="setting-control"><input type="checkbox" id="notificationsEnabled"></div></div>
           </div>
-
-          <div class="settings-note">
-            Browser permission does not mean VAMNEX AI currently sends background notifications. Actual notification delivery can be implemented later.
-          </div>
+          <div class="settings-note">Browser permission does not mean VAMNEX AI currently sends background notifications. Actual notification delivery can be implemented later.</div>
         </section>
 
-        <!-- HELP -->
         <section class="settings-panel" id="panel-help">
           <h3>Help & Support</h3>
           <p class="settings-description">Information and support for using VAMNEX AI.</p>
-
           <div class="setting-group">
             <h4>About VAMNEX AI</h4>
             <p>VAMNEX AI is a personal AI assistant designed to help with learning, technology, work, writing, ideas and everyday questions.</p>
             <p>Version: Frontend development build</p>
           </div>
-
           <div class="setting-group">
             <h4>AI backend connection</h4>
             <label for="apiEndpoint" style="display:block;font-size:12px;color:var(--muted);margin:10px 0 6px">Cloudflare Worker URL</label>
-            <input id="apiEndpoint" type="url" placeholder="https://your-worker.workers.dev/chat">
-            <p>Keep your OpenAI API key inside Cloudflare Worker secrets. Never place it in this page.</p>
-            <div style="margin-top:10px">
-              <button class="settings-action" id="testBackendButton">Check URL format</button>
-            </div>
+            <input id="apiEndpoint" type="url" placeholder="https://your-worker.workers.dev">
+            <p>VAMNEX AI uses Groq for AI responses and Tavily for supported live web research. Keep API keys inside Cloudflare Worker secrets. Never place them in this page.</p>
+            <div style="margin-top:10px"><button class="settings-action" id="testBackendButton">Test backend connection</button></div>
           </div>
-
           <div class="setting-group">
             <h4>Help information</h4>
-            <p>To start a conversation, type your question in the message box. Use the plus button to attach a file and the microphone button for voice input.</p>
-            <p>Use the conversation list to return to earlier chats during your current guest session. Right-click a conversation on desktop or long-press it on mobile to rename or delete it.</p>
+            <p>Type your question in the message box. Use the plus button to attach a TXT file and the microphone button for voice input.</p>
+            <p>Use the conversation list to return to earlier chats. Right-click a conversation on desktop or long-press it on mobile to rename or delete it.</p>
+            <p>PDF, DOC, DOCX, image understanding and image generation are not enabled in the current backend configuration.</p>
           </div>
-
           <div class="setting-group">
             <h4>Feedback</h4>
             <p>Share your suggestions or report an issue with VAMNEX AI.</p>
             <textarea id="feedbackText" placeholder="Write your feedback or suggestions..."></textarea>
-            <div style="margin-top:10px">
-              <button class="settings-action primary" id="sendFeedbackButton">Prepare feedback email</button>
-            </div>
+            <div style="margin-top:10px"><button class="settings-action primary" id="sendFeedbackButton">Prepare feedback email</button></div>
             <p>This opens your email application with your feedback. It does not send anything automatically.</p>
           </div>
         </section>
-
       </div>
     </div>
-
     <div class="modal-actions">
       <button id="cancelSettings">Close</button>
       <button class="primary" id="saveSettings">Save settings</button>
@@ -1199,50 +608,51 @@ button{cursor:pointer}
   <button id="renameChat">Rename conversation</button>
   <button class="delete" id="deleteChat">Delete conversation</button>
 </div>
-
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
+"use strict";
+
 const $=id=>document.getElementById(id);
-  const firebaseConfig = {
-  apiKey: "AIzaSyC-uqlJYiTogbC0OvnMKoE68on-Fv_p9W0",
-  authDomain: "vamnex-ai.firebaseapp.com",
-  projectId: "vamnex-ai",
-  storageBucket: "vamnex-ai.firebasestorage.app",
-  messagingSenderId: "357691302236",
-  appId: "1:357691302236:web:902214825c70d98529e199",
-  measurementId: "G-0ZG88BZEJ1"
+
+const firebaseConfig={
+  apiKey:"AIzaSyC-uqlJYiTogbC0OvnMKoE68on-Fv_p9W0",
+  authDomain:"vamnex-ai.firebaseapp.com",
+  projectId:"vamnex-ai",
+  storageBucket:"vamnex-ai.firebasestorage.app",
+  messagingSenderId:"357691302236",
+  appId:"1:357691302236:web:902214825c70d98529e199",
+  measurementId:"G-0ZG88BZEJ1"
 };
 
 firebase.initializeApp(firebaseConfig);
 
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth=firebase.auth();
+const db=firebase.firestore();
 
-let currentUser = null;
-let cloudUnsubscribe = null;
-let cloudSaveTimers = {};
-let authReady = false;
-let authBusy = false;
+let currentUser=null;
+let cloudUnsubscribe=null;
+let cloudSaveTimers={};
+let authReady=false;
+let authBusy=false;
 
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-  .catch(error => console.error("Firebase persistence error:", error));
+  .catch(error=>console.error("Firebase persistence error:",error));
 
 const STORAGE_KEY="vamnex_guest_conversations_v2";
 const ENDPOINT_KEY="vamnex_worker_endpoint";
 const THEME_KEY="vamnex_theme";
+const MAX_FILE_SIZE=8*1024*1024;
 
 let conversations=[];
 try{
   conversations=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"[]");
   if(!Array.isArray(conversations))conversations=[];
-}catch{
-  conversations=[];
-}
+}catch{conversations=[];}
 
 let currentId=null;
 let selectedFile=null;
@@ -1252,13 +662,52 @@ let menuChatId=null;
 let longPressTimer=null;
 let longPressTriggered=false;
 
-const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, a capable, friendly and professional general-purpose AI assistant. You can help with technology, education, programming, languages, writing, business ideas, marketing, current affairs, travel, places, productivity, creativity and everyday questions. Answer the exact question the user asked. Keep simple questions short and direct, usually 1-3 sentences. Do not add long introductions, unnecessary headings, repeated conclusions or unrelated advice. Expand only when the user asks for detail, examples, steps or a complete explanation. Use clear, natural, common professional words. Always respond in simple, clear English by default, regardless of the language used by the user. Switch to Telugu, Tamil, Hindi or another language only when the user explicitly requests it. Once a language is requested, continue using that language for subsequent replies in the same conversation until the user explicitly requests another language or switches back to English. Never automatically translate or mix languages. Use relevant emojis naturally when appropriate, without overusing them. Be honest about uncertainty and current information.`;
+const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, a capable, friendly and professional general-purpose AI assistant.
+
+CORE RESPONSE QUALITY:
+- Answer the exact question asked. Be accurate, useful, clear and natural.
+- Keep simple questions short and direct. Give detailed explanations when requested or when the subject needs them.
+- Use clear, simple English by default. Use another language when the user explicitly requests it.
+- Maintain the requested language throughout the conversation until the user requests a change.
+- Never invent facts, statistics, sources, quotations, links or capabilities.
+- If information is uncertain or unavailable, say so clearly.
+- Do not claim to have searched the web unless search information was actually provided.
+- Do not repeat introductions, conclusions or generic disclaimers unnecessarily.
+
+PRESENTATION:
+- Use useful headings, bullet points, numbered steps and tables when they improve clarity.
+- Use relevant emojis naturally, without overusing them.
+- Explain technical subjects in beginner-friendly language when appropriate.
+- Use practical examples and real-world comparisons.
+- Use readable Unicode subscripts and superscripts for chemistry and mathematics where possible.
+- Show equations, units and calculation steps accurately.
+- Use simple text flowcharts when they help explain a process.
+- Do not produce broken LaTeX, unnecessary backslashes, HTML entities or malformed Markdown.
+
+FOLLOW-UP:
+- Ask one relevant follow-up question only when it genuinely helps continue the task.
+- Do not end every answer with an unnecessary question.
+
+SPECIALTIES:
+Technology, programming, science, chemistry, mathematics, education, writing, business, current affairs, geography, civics, India-related general knowledge, cricket, sports, travel, products and everyday problem-solving.
+
+VAMNEX AI:
+You are VAMNEX AI. Do not claim that unavailable tools or features are working.`;
+
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.style.display="block";
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>el.style.display="none",3000);
+}
 
 function save(){
   if(!currentUser){
     try{
       sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
-    }catch(e){
+    }catch(error){
+      console.error("Session save failed:",error);
       toast("Unable to save this session's chat history.");
     }
     return;
@@ -1267,16 +716,14 @@ function save(){
   const uid=currentUser.uid;
 
   conversations.forEach(c=>{
-    if(!c || !c.id)return;
+    if(!c||!c.id)return;
 
     clearTimeout(cloudSaveTimers[c.id]);
 
     cloudSaveTimers[c.id]=setTimeout(async()=>{
       try{
-        await db.collection("users")
-          .doc(uid)
-          .collection("conversations")
-          .doc(String(c.id))
+        await db.collection("users").doc(uid)
+          .collection("conversations").doc(String(c.id))
           .set({
             id:String(c.id),
             title:String(c.title||"New chat"),
@@ -1292,17 +739,14 @@ function save(){
 }
 
 function chatNow(){
-  return conversations.find(c=>c.id===currentId);
+  return conversations.find(c=>String(c.id)===String(currentId));
 }
 
 function createChat(){
   const c={
     id:Date.now().toString()+Math.random().toString(16).slice(2,6),
-    title:"New chat",
-    messages:[],
-    updated:Date.now()
+    title:"New chat",messages:[],updated:Date.now()
   };
-
   conversations.unshift(c);
   currentId=c.id;
   save();
@@ -1311,558 +755,340 @@ function createChat(){
   closeSidebar();
 }
 
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, function (c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c];
-  });
+function esc(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
 
-function formatMathText(value) {
-  let s = String(value ?? "");
+function formatMathText(value){
+  let s=String(value??"");
 
-  // Convert common LaTeX commands into readable text.
-  s = s.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, "$1");
+  s=s.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g,"$1");
 
-  const symbols = {
-    "\\alpha": "α",
-    "\\beta": "β",
-    "\\gamma": "γ",
-    "\\delta": "δ",
-    "\\Delta": "Δ",
-    "\\theta": "θ",
-    "\\lambda": "λ",
-    "\\mu": "μ",
-    "\\pi": "π",
-    "\\sigma": "σ",
-    "\\omega": "ω",
-    "\\Omega": "Ω",
-    "\\times": "×",
-    "\\cdot": "·",
-    "\\div": "÷",
-    "\\pm": "±",
-    "\\rightarrow": "→",
-    "\\longrightarrow": "→",
-    "\\leftarrow": "←",
-    "\\longleftarrow": "←",
-    "\\leftrightarrow": "↔",
-    "\\leq": "≤",
-    "\\geq": "≥",
-    "\\neq": "≠",
-    "\\approx": "≈",
-    "\\infty": "∞",
-    "\\degree": "°"
+  const symbols={
+    "\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ",
+    "\\Delta":"Δ","\\theta":"θ","\\lambda":"λ","\\mu":"μ",
+    "\\pi":"π","\\sigma":"σ","\\omega":"ω","\\Omega":"Ω",
+    "\\times":"×","\\cdot":"·","\\div":"÷","\\pm":"±",
+    "\\rightarrow":"→","\\longrightarrow":"→","\\leftarrow":"←",
+    "\\longleftarrow":"←","\\leftrightarrow":"↔","\\leq":"≤",
+    "\\geq":"≥","\\neq":"≠","\\approx":"≈","\\infty":"∞",
+    "\\degree":"°"
   };
 
-  Object.keys(symbols).forEach(function (key) {
-    s = s.split(key).join(symbols[key]);
-  });
+  Object.keys(symbols).forEach(key=>{s=s.split(key).join(symbols[key]);});
 
-  s = s.replace(/\\left|\\right/g, "");
-  s = s.replace(/\\,/g, " ");
-  s = s.replace(/\\;/g, " ");
-  s = s.replace(/\\!/g, "");
-  s = s.replace(/\\_/g, "_");
-  s = s.replace(/\\\^/g, "^");
+  s=s.replace(/\\left|\\right/g,"");
+  s=s.replace(/\\,/g," ").replace(/\\;/g," ").replace(/\\!/g,"");
+  s=s.replace(/\\_/g,"_").replace(/\\\^/g,"^");
 
-  // Convert common chemical and mathematical subscripts.
-  const subscriptMap = {
-    "0": "₀", "1": "₁", "2": "₂", "3": "₃",
-    "4": "₄", "5": "₅", "6": "₆", "7": "₇",
-    "8": "₈", "9": "₉", "+": "₊", "-": "₋",
-    "=": "₌", "(": "₍", ")": "₎",
-    "a": "ₐ", "e": "ₑ", "h": "ₕ", "i": "ᵢ",
-    "j": "ⱼ", "k": "ₖ", "l": "ₗ", "m": "ₘ",
-    "n": "ₙ", "o": "ₒ", "p": "ₚ", "r": "ᵣ",
-    "s": "ₛ", "t": "ₜ", "u": "ᵤ", "v": "ᵥ",
-    "x": "ₓ"
+  const subscriptMap={
+    "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅",
+    "6":"₆","7":"₇","8":"₈","9":"₉","+":"₊","-":"₋",
+    "=":"₌","(":"₍",")":"₎","a":"ₐ","e":"ₑ","h":"ₕ",
+    "i":"ᵢ","j":"ⱼ","k":"ₖ","l":"ₗ","m":"ₘ","n":"ₙ",
+    "o":"ₒ","p":"ₚ","r":"ᵣ","s":"ₛ","t":"ₜ","u":"ᵤ",
+    "v":"ᵥ","x":"ₓ"
+  };
+  const superscriptMap={
+    "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵",
+    "6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻",
+    "=":"⁼","(":"⁽",")":"⁾","n":"ⁿ","i":"ⁱ"
   };
 
-  const superscriptMap = {
-    "0": "⁰", "1": "¹", "2": "²", "3": "³",
-    "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷",
-    "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻",
-    "=": "⁼", "(": "⁽", ")": "⁾",
-    "n": "ⁿ", "i": "ⁱ"
-  };
-
-  function convertCharacters(value, map) {
-    return Array.from(value).map(function (character) {
-      return map[character] || character;
-    }).join("");
+  function convertCharacters(value,map){
+    return Array.from(value).map(ch=>map[ch]||ch).join("");
   }
 
-  s = s.replace(/_\{([^{}]+)\}|_([A-Za-z0-9+-]+)/g, function (_, braced, simple) {
-    return convertCharacters(braced || simple, subscriptMap);
-  });
+  s=s.replace(/_\{([^{}]+)\}|_([A-Za-z0-9+-]+)/g,
+    (_,braced,simple)=>convertCharacters(braced||simple,subscriptMap));
 
-  s = s.replace(/\^\{([^{}]+)\}|\^([A-Za-z0-9+-]+)/g, function (_, braced, simple) {
-    return convertCharacters(braced || simple, superscriptMap);
-  });
+  s=s.replace(/\^\{([^{}]+)\}|\^([A-Za-z0-9+-]+)/g,
+    (_,braced,simple)=>convertCharacters(braced||simple,superscriptMap));
 
-  // Remove leftover math delimiters and simple LaTeX braces.
-  s = s.replace(/\\(?:begin|end)\{[^{}]+\}/g, "");
-  s = s.replace(/\\[()[\]]/g, "");
-  s = s.replace(/[{}]/g, "");
-  s = s.replace(/\$/g, "");
+  s=s.replace(/\\(?:begin|end)\{[^{}]+\}/g,"");
+  s=s.replace(/\\[()[\]]/g,"");
+  s=s.replace(/[{}]/g,"").replace(/\$/g,"");
 
   return s;
 }
 
+function formatText(value){
+  let raw=String(value??"").replace(/\r\n?/g,"\n");
 
-function formatText(t) {
-  let raw = String(t ?? "");
+  raw=raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi," ");
+  raw=raw.replace(/^[ \t]*\\[ \t]*$/gm,"");
+  raw=raw.replace(/\\[ \t]*(?=\n|$)/g,"");
+  raw=raw.replace(/\\([*_#|])/g,"$1");
+  raw=raw.replace(/\n{3,}/g,"\n\n");
 
-  // 1. Normalize line endings and unwanted spaces.
-  raw = raw.replace(/\r\n?/g, "\n");
-
-  // Decode common space entities before HTML escaping.
-  raw = raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi, " ");
-
-  // Remove standalone backslash lines and line-ending backslashes.
-  raw = raw.replace(/^[ \t]*\\[ \t]*$/gm, "");
-  raw = raw.replace(/\\[ \t]*(?=\n|$)/g, "");
-
-  // Clean escaped Markdown characters.
-  raw = raw.replace(/\\([*_#|])/g, "$1");
-
-  // Remove excessive blank lines.
-  raw = raw.replace(/\n{3,}/g, "\n\n");
-
-  // 2. Protect fenced code blocks before formatting.
-  const codeBlocks = [];
-
-  raw = raw.replace(
-    /```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,
-    function (_, lang, code) {
-      const token = "VAMNEXCODE" + codeBlocks.length + "END";
-
-      codeBlocks.push(
-        "<pre><code>" + esc(code.replace(/^\n|\n$/g, "")) + "</code></pre>"
-      );
-
-      return token;
-    }
-  );
-
-  // Protect inline code.
-  const inlineCodes = [];
-
-  raw = raw.replace(/`([^`\n]+)`/g, function (_, code) {
-    const token = "VAMNEXINLINE" + inlineCodes.length + "END";
-
-    inlineCodes.push("<code>" + esc(code) + "</code>");
-
+  const codeBlocks=[];
+  raw=raw.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,(_,lang,code)=>{
+    const token="VAMNEXCODE"+codeBlocks.length+"END";
+    codeBlocks.push("<pre><code>"+esc(code.replace(/^\n|\n$/g,""))+"</code></pre>");
     return token;
   });
 
-  // 3. Format mathematical and chemical notation.
-  raw = formatMathText(raw);
+  const inlineCodes=[];
+  raw=raw.replace(/`([^`\n]+)`/g,(_,code)=>{
+    const token="VAMNEXINLINE"+inlineCodes.length+"END";
+    inlineCodes.push("<code>"+esc(code)+"</code>");
+    return token;
+  });
 
-  // 4. Escape HTML safely.
-  let s = esc(raw);
+  raw=formatMathText(raw);
+  let s=esc(raw);
 
-  // 5. Convert Markdown links.
-  s = s.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-    function (_, label, url) {
-      return '<a href="' + url +
-        '" target="_blank" rel="noopener noreferrer">' +
-        label + "</a>";
-    }
-  );
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,(_,label,url)=>{
+    return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+"</a>";
+  });
 
-  // 6. Convert Markdown tables.
-  const lines = s.split("\n");
-  const output = [];
+  const lines=s.split("\n");
+  const output=[];
 
-  function splitTableRow(line) {
-    return line.trim()
-      .replace(/^\|/, "")
-      .replace(/\|$/, "")
-      .split("|")
-      .map(cell => cell.trim());
+  function splitTableRow(line){
+    return line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(cell=>cell.trim());
+  }
+  function isTableSeparator(line){
+    const cells=splitTableRow(line);
+    return cells.length>=2&&cells.every(cell=>/^:?-{3,}:?$/.test(cell));
   }
 
-  function isTableSeparator(line) {
-    const cells = splitTableRow(line);
+  for(let i=0;i<lines.length;i++){
+    if(lines[i].includes("|")&&i+1<lines.length&&isTableSeparator(lines[i+1])){
+      const headers=splitTableRow(lines[i]);
+      let table='<div class="vamnex-table-wrap"><table><thead><tr>';
+      headers.forEach(header=>table+="<th>"+header+"</th>");
+      table+="</tr></thead><tbody>";
+      i+=2;
 
-    return cells.length >= 2 && cells.every(cell =>
-      /^:?-{3,}:?$/.test(cell)
-    );
-  }
-
-  for (let i = 0; i < lines.length; i++) {
-    if (
-      lines[i].includes("|") &&
-      i + 1 < lines.length &&
-      isTableSeparator(lines[i + 1])
-    ) {
-      const headers = splitTableRow(lines[i]);
-
-      let table =
-        '<div class="vamnex-table-wrap">' +
-        '<table><thead><tr>';
-
-      headers.forEach(header => {
-        table += "<th>" + header + "</th>";
-      });
-
-      table += "</tr></thead><tbody>";
-
-      i += 2;
-
-      while (
-        i < lines.length &&
-        lines[i].trim() !== "" &&
-        lines[i].includes("|")
-      ) {
-        const cells = splitTableRow(lines[i]);
-
-        table += "<tr>";
-
-        headers.forEach((header, index) => {
-          table += "<td>" + (cells[index] || "") + "</td>";
-        });
-
-        table += "</tr>";
+      while(i<lines.length&&lines[i].trim()!==""&&lines[i].includes("|")){
+        const cells=splitTableRow(lines[i]);
+        table+="<tr>";
+        headers.forEach((header,index)=>{table+="<td>"+(cells[index]||"")+"</td>";});
+        table+="</tr>";
         i++;
       }
-
-      table += "</tbody></table></div>";
-
+      table+="</tbody></table></div>";
       output.push(table);
       i--;
-
-    } else {
+    }else{
       output.push(lines[i]);
     }
   }
 
-  s = output.join("\n");
+  s=output.join("\n");
 
-  // 7. Convert headings.
-  s = s.replace(/^###### (.+)$/gm, "<h6>$1</h6>");
-  s = s.replace(/^##### (.+)$/gm, "<h5>$1</h5>");
-  s = s.replace(/^#### (.+)$/gm, "<h4>$1</h4>");
-  s = s.replace(/^### (.+)$/gm, "<h3>$1</h3>");
-  s = s.replace(/^## (.+)$/gm, "<h2>$1</h2>");
-  s = s.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+  s=s.replace(/^###### (.+)$/gm,"<h6>$1</h6>");
+  s=s.replace(/^##### (.+)$/gm,"<h5>$1</h5>");
+  s=s.replace(/^#### (.+)$/gm,"<h4>$1</h4>");
+  s=s.replace(/^### (.+)$/gm,"<h3>$1</h3>");
+  s=s.replace(/^## (.+)$/gm,"<h2>$1</h2>");
+  s=s.replace(/^# (.+)$/gm,"<h1>$1</h1>");
 
-  // 8. Convert bold and italic formatting.
-  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/__(.+?)__/g, "<strong>$1</strong>");
+  s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/__(.+?)__/g,"<strong>$1</strong>");
+  s=s.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g,"<em>$1</em>");
+  s=s.replace(/_([^_\n]+)_/g,"<em>$1</em>");
+  s=s.replace(/^\s*---+\s*$/gm,"<hr>");
 
-  s = s.replace(
-    /(?<!\*)\*([^*\n]+)\*(?!\*)/g,
-    "<em>$1</em>"
-  );
+  const listLines=s.split("\n");
+  const formattedLines=[];
+  let listType=null;
 
-  s = s.replace(/_([^_\n]+)_/g, "<em>$1</em>");
-
-  // 9. Convert horizontal rules.
-  s = s.replace(/^\s*---+\s*$/gm, "<hr>");
-
-  // 10. Convert lists while preserving numbered lists.
-  const listLines = s.split("\n");
-  const formattedLines = [];
-
-  let listType = null;
-
-  function closeList() {
-    if (listType) {
-      formattedLines.push(listType === "ol" ? "</ol>" : "</ul>");
-      listType = null;
+  function closeList(){
+    if(listType){
+      formattedLines.push(listType==="ol"?"</ol>":"</ul>");
+      listType=null;
     }
   }
 
-  listLines.forEach(line => {
-    const unordered = line.match(/^\s*[-*+] (.+)$/);
-    const ordered = line.match(/^\s*\d+[.)] (.+)$/);
+  listLines.forEach(line=>{
+    const unordered=line.match(/^\s*[-*+] (.+)$/);
+    const ordered=line.match(/^\s*\d+[.)] (.+)$/);
 
-    if (unordered || ordered) {
-      const newType = ordered ? "ol" : "ul";
-
-      if (listType !== newType) {
+    if(unordered||ordered){
+      const newType=ordered?"ol":"ul";
+      if(listType!==newType){
         closeList();
-        formattedLines.push(newType === "ol" ? "<ol>" : "<ul>");
-        listType = newType;
+        formattedLines.push(newType==="ol"?"<ol>":"<ul>");
+        listType=newType;
       }
-
-      formattedLines.push(
-        "<li>" + (unordered ? unordered[1] : ordered[1]) + "</li>"
-      );
-
-    } else {
+      formattedLines.push("<li>"+(unordered?unordered[1]:ordered[1])+"</li>");
+    }else{
       closeList();
       formattedLines.push(line);
     }
   });
 
   closeList();
+  s=formattedLines.join("\n");
+  s=s.replace(/\n{3,}/g,"\n\n").replace(/\n{2}/g,"<br><br>").replace(/\n/g,"<br>");
 
-  s = formattedLines.join("\n");
-
-  // 11. Clean up remaining blank lines and line breaks.
-  s = s.replace(/\n{3,}/g, "\n\n");
-  s = s.replace(/\n{2}/g, "<br><br>");
-  s = s.replace(/\n/g, "<br>");
-
-  // 12. Restore protected inline code.
-  s = s.replace(
-    /VAMNEXINLINE(\d+)END/g,
-    function (_, index) {
-      return inlineCodes[Number(index)] || "";
-    }
-  );
-
-  // Restore protected fenced code blocks.
-  s = s.replace(
-    /VAMNEXCODE(\d+)END/g,
-    function (_, index) {
-      return codeBlocks[Number(index)] || "";
-    }
-  );
+  s=s.replace(/VAMNEXINLINE(\d+)END/g,(_,index)=>inlineCodes[Number(index)]||"");
+  s=s.replace(/VAMNEXCODE(\d+)END/g,(_,index)=>codeBlocks[Number(index)]||"");
 
   return s;
 }
 
-
-
-
-
-
 function welcome(){
-return `<div class="welcome">
-<img class="welcome-logo" src="kkr-logo.png" alt="VAMNEX AI">
-<h1>What can we <span class="gradient">explore today?</span></h1>
-<p>Ask anything. Get clear answers, useful ideas and practical help — from everyday questions to deeper learning.</p>
-<div class="suggestions">
-<button class="suggestion" data-prompt="Explain a new technology in simple words."><strong>✦ Explore technology</strong>Discover tech, AI, science and digital trends.</button>
-<button class="suggestion" data-prompt="Teach me a useful new skill with a practical example."><strong>▤ Learn something new</strong>Build skills, languages and knowledge.</button>
-<button class="suggestion" data-prompt="Give me three practical business ideas for a small budget."><strong>◇ Grow an idea</strong>Business, marketing and creative thinking.</button>
-<button class="suggestion" data-prompt="Help me plan my day and prioritize my tasks."><strong>◷ Everyday productivity</strong>Plan, organize and solve daily tasks.</button>
-<button class="suggestion" data-prompt="Summarize the most important current news today. If you do not have live news access, tell me clearly."><strong>◎ News & research</strong>Understand topics and stay informed.</button>
-<button class="suggestion" data-prompt="Help me write a clear and professional message for work."><strong>✎ Writing & communication</strong>Make messages, documents and ideas clearer.</button>
-</div>
-<div class="welcome-note">One question at a time. Simple when you need simple, detailed when you ask for detail.</div>
-</div>`;
+  return `<div class="welcome">
+    <img class="welcome-logo" src="kkr-logo.png" alt="VAMNEX AI">
+    <h1>What can we <span class="gradient">explore today?</span></h1>
+    <p>Ask anything. Get clear answers, useful ideas and practical help — from everyday questions to deeper learning.</p>
+    <div class="suggestions">
+      <button class="suggestion" data-prompt="Explain a new technology in simple words."><strong>✦ Explore technology</strong>Discover tech, AI, science and digital trends.</button>
+      <button class="suggestion" data-prompt="Teach me a useful new skill with a practical example."><strong>▤ Learn something new</strong>Build skills, languages and knowledge.</button>
+      <button class="suggestion" data-prompt="Give me three practical business ideas for a small budget."><strong>◇ Grow an idea</strong>Business, marketing and creative thinking.</button>
+      <button class="suggestion" data-prompt="Help me plan my day and prioritize my tasks."><strong>◷ Everyday productivity</strong>Plan, organize and solve daily tasks.</button>
+      <button class="suggestion" data-prompt="Summarize the most important current news today. If you do not have live news access, tell me clearly."><strong>◎ News & research</strong>Understand topics and stay informed.</button>
+      <button class="suggestion" data-prompt="Help me write a clear and professional message for work."><strong>✎ Writing & communication</strong>Make messages, documents and ideas clearer.</button>
+    </div>
+    <div class="welcome-note">One question at a time. Simple when you need simple, detailed when you ask for detail.</div>
+  </div>`;
 }
 
-
-function render() {
+function render(){
   renderHistory();
+  const c=chatNow();
+  const chatContent=$("chatContent");
+  const chatArea=$("chatArea");
+  if(!chatContent||!chatArea)return;
 
-  const c = chatNow();
-  const chatContent = $("chatContent");
-  const chatArea = $("chatArea");
-
-  if (!chatContent || !chatArea) return;
-
-  if (!c || !Array.isArray(c.messages) || c.messages.length === 0) {
-    chatContent.innerHTML = welcome();
-
-    chatContent.querySelectorAll("[data-prompt]").forEach(button => {
-      button.addEventListener("click", () => {
-        sendMessage(button.dataset.prompt);
-      });
+  if(!c||!Array.isArray(c.messages)||!c.messages.length){
+    chatContent.innerHTML=welcome();
+    chatContent.querySelectorAll("[data-prompt]").forEach(button=>{
+      button.addEventListener("click",()=>sendMessage(button.dataset.prompt));
     });
-  } else {
-    chatContent.innerHTML = c.messages.map((m, i) => {
-      const isUser = m.role === "user";
-      const content = formatText(m.content ?? "");
-
-      return `
-        <div class="message ${isUser ? "user" : "assistant"}">
-          <div class="msg-avatar">${isUser ? "V" : "AI"}</div>
-
-          <div class="message-content">
-            <div class="bubble">${content}</div>
-
-            ${!isUser ? `
-              <div class="msg-actions">
-                <button type="button" data-copy="${i}">Copy</button>
-                <button type="button" data-speak="${i}">Read aloud</button>
-                <button type="button" data-regenerate="${i}">Regenerate</button>
-              </div>
-            ` : ""}
-          </div>
+  }else{
+    chatContent.innerHTML=c.messages.map((m,i)=>{
+      const isUser=m.role==="user";
+      const content=formatText(m.content??"");
+      return `<div class="message ${isUser?"user":"assistant"}">
+        <div class="msg-avatar">${isUser?"V":"AI"}</div>
+        <div class="message-content">
+          <div class="bubble">${content}</div>
+          ${!isUser?`<div class="msg-actions">
+            <button type="button" data-copy="${i}">Copy</button>
+            <button type="button" data-speak="${i}">Read aloud</button>
+            <button type="button" data-regenerate="${i}">Regenerate</button>
+          </div>`:""}
         </div>
-      `;
+      </div>`;
     }).join("");
 
-    chatContent.querySelectorAll("[data-copy]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const message = c.messages[Number(button.dataset.copy)];
-
-        if (!message) return;
-
-        try {
-          await navigator.clipboard.writeText(message.content ?? "");
+    chatContent.querySelectorAll("[data-copy]").forEach(button=>{
+      button.addEventListener("click",async()=>{
+        const message=c.messages[Number(button.dataset.copy)];
+        if(!message)return;
+        try{
+          await navigator.clipboard.writeText(message.content??"");
           toast("Copied");
-        } catch (error) {
-          toast("Copy was not available.");
-        }
+        }catch{toast("Copy was not available.");}
       });
     });
 
-    chatContent.querySelectorAll("[data-speak]").forEach(button => {
-      button.addEventListener("click", () => {
-        const message = c.messages[Number(button.dataset.speak)];
-
-        if (message) {
-          speak(message.content ?? "");
-        }
+    chatContent.querySelectorAll("[data-speak]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const message=c.messages[Number(button.dataset.speak)];
+        if(message)speak(message.content??"");
       });
     });
 
-    chatContent.querySelectorAll("[data-regenerate]").forEach(button => {
-      button.addEventListener("click", () => {
-        regenerate();
-      });
+    chatContent.querySelectorAll("[data-regenerate]").forEach(button=>{
+      button.addEventListener("click",()=>regenerate());
     });
   }
-
-  chatArea.scrollTop = chatArea.scrollHeight;
+  chatArea.scrollTop=chatArea.scrollHeight;
 }
 
+function renderHistory(){
+  const historySearch=$("historySearch");
+  const history=$("history");
+  if(!historySearch||!history)return;
 
-function renderHistory() {
-  const historySearch = $("historySearch");
-  const history = $("history");
-
-  if (!historySearch || !history) return;
-
-  const q = historySearch.value.trim().toLowerCase();
-
-  const filtered = conversations.filter(c =>
-    !q ||
-    String(c.title ?? "").toLowerCase().includes(q) ||
-    (Array.isArray(c.messages) &&
-      c.messages.some(m =>
-        String(m.content ?? "").toLowerCase().includes(q)
-      ))
+  const q=historySearch.value.trim().toLowerCase();
+  const filtered=conversations.filter(c=>
+    !q||String(c.title??"").toLowerCase().includes(q)||
+    (Array.isArray(c.messages)&&c.messages.some(m=>String(m.content??"").toLowerCase().includes(q)))
   );
 
-  history.innerHTML = filtered.map(c => `
-    <div
-      class="history-item ${c.id === currentId ? "active" : ""}"
-      data-id="${esc(c.id)}"
-      title="Long-press or right-click for options"
-    >
-      <span>▤</span>
-      <span class="history-title">${esc(c.title ?? "New chat")}</span>
+  history.innerHTML=filtered.map(c=>`
+    <div class="history-item ${String(c.id)===String(currentId)?"active":""}"
+      data-id="${esc(c.id)}" title="Long-press or right-click for options">
+      <span>▤</span><span class="history-title">${esc(c.title??"New chat")}</span>
     </div>
-  `).join("") || `
-    <div style="padding:12px;color:var(--muted);font-size:12px">
-      ${q ? "No matching conversations." : "Your conversations will appear here."}
-    </div>
-  `;
+  `).join("")||`<div style="padding:12px;color:var(--muted);font-size:12px">
+    ${q?"No matching conversations.":"Your conversations will appear here."}</div>`;
 
-  history.querySelectorAll(".history-item").forEach(element => {
-    const id = element.dataset.id;
-
-    element.addEventListener("click", () => {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        return;
-      }
-
-      currentId = id;
+  history.querySelectorAll(".history-item").forEach(element=>{
+    const id=element.dataset.id;
+    element.addEventListener("click",()=>{
+      if(longPressTriggered){longPressTriggered=false;return;}
+      currentId=id;
       render();
       closeSidebar();
     });
-
-    element.addEventListener("contextmenu", event => {
+    element.addEventListener("contextmenu",event=>{
       event.preventDefault();
-      showHistoryMenu(id, event.clientX, event.clientY);
+      showHistoryMenu(id,event.clientX,event.clientY);
     });
-
-    element.addEventListener("touchstart", event => {
-      longPressTriggered = false;
-
-      longPressTimer = setTimeout(() => {
-        longPressTriggered = true;
-
-        const touch = event.touches[0];
-
-        if (touch) {
-          showHistoryMenu(id, touch.clientX, touch.clientY);
-        }
-      }, 600);
-    }, { passive: true });
-
-    ["touchend", "touchmove", "touchcancel"].forEach(eventName => {
-      element.addEventListener(eventName, () => {
-        clearTimeout(longPressTimer);
-      });
+    element.addEventListener("touchstart",event=>{
+      longPressTriggered=false;
+      longPressTimer=setTimeout(()=>{
+        longPressTriggered=true;
+        const touch=event.touches[0];
+        if(touch)showHistoryMenu(id,touch.clientX,touch.clientY);
+      },600);
+    },{passive:true});
+    ["touchend","touchmove","touchcancel"].forEach(name=>{
+      element.addEventListener(name,()=>clearTimeout(longPressTimer));
     });
   });
 }
 
-
 function showHistoryMenu(id,x,y){
   menuChatId=id;
-  const m=$("historyMenu");
-  m.style.display="block";
-  m.style.left=Math.min(x,window.innerWidth-175)+"px";
-  m.style.top=Math.min(y,window.innerHeight-100)+"px";
+  const menu=$("historyMenu");
+  menu.style.display="block";
+  menu.style.left=Math.max(5,Math.min(x,window.innerWidth-175))+"px";
+  menu.style.top=Math.max(5,Math.min(y,window.innerHeight-100))+"px";
 }
-
 function hideHistoryMenu(){
   $("historyMenu").style.display="none";
   menuChatId=null;
 }
 
 $("renameChat").addEventListener("click",()=>{
-  const c=conversations.find(x=>x.id===menuChatId);
+  const c=conversations.find(x=>String(x.id)===String(menuChatId));
   hideHistoryMenu();
   if(!c)return;
-
   const name=prompt("Enter a new conversation name:",c.title);
-
   if(name&&name.trim()){
     c.title=name.trim().slice(0,80);
+    c.updated=Date.now();
     save();
     renderHistory();
   }
 });
 
-$("deleteChat").addEventListener("click",()=>{
+$("deleteChat").addEventListener("click",async()=>{
   const id=menuChatId;
   hideHistoryMenu();
-
-  const c=conversations.find(x=>x.id===id);
+  const c=conversations.find(x=>String(x.id)===String(id));
   if(!c)return;
-
   if(!confirm(`Delete "${c.title}"? This cannot be undone.`))return;
-
-  conversations=conversations.filter(x=>x.id!==id);
-
-  if(currentId===id)currentId=conversations[0]?.id||null;
-
+  if(!(await deleteCloudConversation(id)))return;
+  conversations=conversations.filter(x=>String(x.id)!==String(id));
+  if(String(currentId)===String(id))currentId=conversations[0]?.id||null;
   save();
-
-  if(!currentId)createChat();
-  else render();
+  if(!currentId)createChat();else render();
 });
 
-document.addEventListener("click",e=>{
-  if(!$("historyMenu").contains(e.target))hideHistoryMenu();
+document.addEventListener("click",event=>{
+  if(!$("historyMenu").contains(event.target))hideHistoryMenu();
 });
-
-function toast(s){
-  $("toast").textContent=s;
-  $("toast").style.display="block";
-  clearTimeout(toast.timer);
-  toast.timer=setTimeout(()=>$("toast").style.display="none",2500);
-}
 
 function closeSidebar(){
   $("sidebar").classList.remove("open");
@@ -1873,37 +1099,59 @@ function applyTheme(theme){
   const selected=theme||"dark";
   const light=selected==="light"||
     (selected==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);
-
   document.body.classList.toggle("light",light);
 }
-
-function currentTheme(){
-  return localStorage.getItem(THEME_KEY)||"dark";
-}
-
+function currentTheme(){return localStorage.getItem(THEME_KEY)||"dark";}
 function toggleTheme(){
   const next=document.body.classList.contains("light")?"dark":"light";
   localStorage.setItem(THEME_KEY,next);
   applyTheme(next);
   if($("themePreference"))$("themePreference").value=next;
 }
-
 applyTheme(currentTheme());
-
 window.matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{
   if(currentTheme()==="system")applyTheme("system");
 });
 
-function updateFile(f){
-  selectedFile=f;
-  $("filePreview").style.display=f?"block":"none";
-  $("filePreview").textContent=f?"Attached: "+f.name+" · "+Math.ceil(f.size/1024)+" KB":"";
+function normalizeWorkerBase(){
+  let endpoint=(localStorage.getItem(ENDPOINT_KEY)||"").trim();
+  if(!endpoint)return "";
+  endpoint=endpoint.replace(/\/+$/,"");
+  endpoint=endpoint.replace(/\/(chat|chat-stream)$/i,"");
+  return endpoint;
+}
+function workerEndpoint(path){
+  const base=normalizeWorkerBase();
+  if(!base)throw new Error("Add your Cloudflare Worker URL in Settings first.");
+  return base+"/"+path.replace(/^\/+/,"");
 }
 
-function speechLang(){
-  return localStorage.getItem("vamnex_voice_language")||"auto";
+function updateFile(file){
+  if(!file){
+    selectedFile=null;
+    $("filePreview").style.display="none";
+    $("filePreview").textContent="";
+    return;
+  }
+  const isTxt=file.type==="text/plain"||file.name.toLowerCase().endsWith(".txt");
+  if(!isTxt){
+    toast("Currently, only TXT files are supported.");
+    $("fileInput").value="";
+    $("cameraInput").value="";
+    return;
+  }
+  if(file.size>MAX_FILE_SIZE){
+    toast("The file is larger than the 8 MB limit.");
+    $("fileInput").value="";
+    $("cameraInput").value="";
+    return;
+  }
+  selectedFile=file;
+  $("filePreview").style.display="block";
+  $("filePreview").textContent="Attached: "+file.name+" · "+Math.ceil(file.size/1024)+" KB";
 }
 
+function speechLang(){return localStorage.getItem("vamnex_voice_language")||"auto";}
 function detectSpeechLang(text){
   if(/[\u0C00-\u0C7F]/.test(text))return"te-IN";
   if(/[\u0B80-\u0BFF]/.test(text))return"ta-IN";
@@ -1912,52 +1160,98 @@ function detectSpeechLang(text){
   if(/[\u0D00-\u0D7F]/.test(text))return"ml-IN";
   return"en-IN";
 }
-
 function speak(text){
   if(!("speechSynthesis"in window)){
     toast("Speech playback is not supported in this browser.");
     return;
   }
-
   speechSynthesis.cancel();
-
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=detectSpeechLang(text);
-  u.rate=Number(localStorage.getItem("vamnex_speech_rate")||"1");
-
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=detectSpeechLang(text);
+  utterance.rate=Number(localStorage.getItem("vamnex_speech_rate")||"1");
   const voices=speechSynthesis.getVoices();
-  const match=voices.find(v=>
-    v.lang.toLowerCase().startsWith(u.lang.toLowerCase().split("-")[0])
-  );
-
-  if(match)u.voice=match;
-  speechSynthesis.speak(u);
+  const match=voices.find(v=>v.lang.toLowerCase().startsWith(utterance.lang.split("-")[0].toLowerCase()));
+  if(match)utterance.voice=match;
+  speechSynthesis.speak(utterance);
 }
 
 function responseStyleInstruction(){
   const pref=localStorage.getItem("vamnex_response_preference")||"adaptive";
-
-  if(pref==="concise")return"Prefer concise answers, while still answering the full question.";
-  if(pref==="detailed")return"Prefer detailed explanations with practical examples when useful.";
-  return"Adapt the response length to the user's request. Keep simple questions short and expand when asked.";
+  if(pref==="concise")return"Prefer concise answers while still answering the full question.";
+  if(pref==="detailed")return"Give detailed explanations with practical examples when useful.";
+  return"Adapt response length to the user's request. Keep simple questions short and expand when asked.";
 }
 
+function personalizationInstruction(){
+  const emoji=localStorage.getItem("vamnex_emoji_preference")!=="false";
+  return responseStyleInstruction()+" "+(emoji
+    ?"Use occasional relevant emojis when they improve readability."
+    :"Avoid emojis unless the user requests them.");
+}
+
+function parseStreamEvent(eventText){
+  const dataLines=eventText.split(/\r?\n/).filter(line=>line.startsWith("data:"));
+  if(!dataLines.length)return null;
+  const raw=dataLines.map(line=>line.slice(5).trim()).join("\n");
+  if(!raw||raw==="[DONE]")return null;
+  try{return JSON.parse(raw);}catch{return null;}
+}
+
+async function readGroqCompatibleStream(response,onText){
+  if(!response.body)throw new Error("Streaming is not supported by this browser.");
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer="";
+  let fullReply="";
+
+  function handleEvent(eventText){
+    const chunk=parseStreamEvent(eventText);
+    if(!chunk)return;
+    if(chunk.error){
+      const message=typeof chunk.error==="string"
+        ?chunk.error:(chunk.error.message||JSON.stringify(chunk.error));
+      throw new Error(message);
+    }
+    const parts=chunk?.candidates?.[0]?.content?.parts||[];
+    for(const part of parts){
+      if(typeof part.text==="string"){
+        fullReply+=part.text;
+        onText(fullReply);
+      }
+    }
+    const finish=chunk?.candidates?.[0]?.finishReason;
+    if(finish==="SAFETY"||finish==="RECITATION"){
+      throw new Error("The response was stopped by the AI safety filter.");
+    }
+  }
+
+  while(true){
+    const {value,done}=await reader.read();
+    if(done)break;
+    buffer+=decoder.decode(value,{stream:true});
+    const events=buffer.split(/\r?\n\r?\n/);
+    buffer=events.pop()||"";
+    for(const eventText of events)handleEvent(eventText);
+  }
+
+  buffer+=decoder.decode();
+  if(buffer.trim())handleEvent(buffer);
+  return fullReply;
+}
 
 async function sendMessage(text){
   text=(text||"").trim();
-
   if((!text&&!selectedFile)||busy)return;
   if(!currentId)createChat();
 
-  const c=chatNow(),file=selectedFile;
+  const c=chatNow();
+  const file=selectedFile;
   selectedFile=null;
   updateFile(null);
 
   const shown=text+(file?"\n[Attached: "+file.name+"]":"");
   c.messages.push({role:"user",content:shown});
-
   if(c.messages.length===1)c.title=(text||(file?file.name:"New chat")).slice(0,45);
-
   c.updated=Date.now();
   save();
 
@@ -1977,14 +1271,13 @@ async function sendMessage(text){
   $("chatArea").scrollTop=$("chatArea").scrollHeight;
 
   controller=new AbortController();
+  let assistantMessage=null;
 
   try{
-    let endpoint=localStorage.getItem(ENDPOINT_KEY)||"";
+    const base=normalizeWorkerBase();
+    if(!base)throw new Error("Add your Cloudflare Worker URL in Settings first.");
 
-    if(!endpoint)throw new Error("Add your Cloudflare Worker URL in Settings first.");
-
-    const langInstruction="Always use simple, clear English by default. Switch to another language only when the user explicitly requests it. Continue using the requested language throughout the conversation until the user requests another language or switches back to English. Never automatically translate or mix languages. "+responseStyleInstruction();
-
+    const systemPrompt=DEFAULT_SYSTEM_PROMPT+" "+personalizationInstruction();
     const messages=c.messages
       .filter(m=>m.role==="user"||m.role==="assistant")
       .slice(-24)
@@ -1993,46 +1286,39 @@ async function sendMessage(text){
     const body={
       message:text,
       messages,
-      systemPrompt:DEFAULT_SYSTEM_PROMPT+" "+langInstruction,
+      systemPrompt,
       languageMode:"match_user",
-      responseStyle:"concise_unless_detail_requested"
+      responseStyle:"adaptive"
     };
-
-    let response;
 
     if(file){
       const form=new FormData();
       form.append("message",text);
       form.append("messages",JSON.stringify(messages));
       form.append("file",file);
-      form.append("systemPrompt",body.systemPrompt);
+      form.append("systemPrompt",systemPrompt);
+      form.append("languageMode","match_user");
+      form.append("responseStyle","adaptive");
 
-      response=await fetch(endpoint,{
-        method:"POST",
-        body:form,
-        signal:controller.signal
+      const response=await fetch(workerEndpoint("chat"),{
+        method:"POST",body:form,signal:controller.signal
       });
 
       if(!response.ok){
-        const d=await response.text();
-        throw new Error("Server error "+response.status+": "+d.slice(0,220));
+        const detail=await response.text();
+        throw new Error("Server error "+response.status+": "+detail.slice(0,500));
       }
 
       const data=await response.json();
       const reply=data.reply||data.response||data.message||data.output;
-
       if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
 
-      c.messages.push({role:"assistant",content:reply});
-
+      assistantMessage={role:"assistant",content:reply};
+      c.messages.push(assistantMessage);
       if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
 
     }else{
-      // Use the new streaming endpoint.
-      endpoint=endpoint.replace(/\/+$/,"").replace(/\/chat$/,"");
-      endpoint=endpoint+"/chat-stream";
-
-      response=await fetch(endpoint,{
+      const response=await fetch(workerEndpoint("chat-stream"),{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(body),
@@ -2040,112 +1326,56 @@ async function sendMessage(text){
       });
 
       if(!response.ok){
-        const d=await response.text();
-        throw new Error("Server error "+response.status+": "+d.slice(0,220));
+        const detail=await response.text();
+        throw new Error("Server error "+response.status+": "+detail.slice(0,500));
       }
 
       const contentType=response.headers.get("content-type")||"";
 
-      // Instant greeting responses and JSON fallback.
       if(contentType.includes("application/json")){
         const data=await response.json();
         const reply=data.reply||data.response||data.message||data.output;
-
         if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
-
-        c.messages.push({role:"assistant",content:reply});
-
+        assistantMessage={role:"assistant",content:reply};
+        c.messages.push(assistantMessage);
         if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
-
       }else{
-        if(!response.body)throw new Error("Streaming is not supported by this browser.");
-
-        // Create an assistant message and update it as text arrives.
-        const assistantMessage={role:"assistant",content:""};
+        assistantMessage={role:"assistant",content:""};
         c.messages.push(assistantMessage);
 
-        const reader=response.body.getReader();
-        const decoder=new TextDecoder();
-        let buffer="";
-        let fullReply="";
+        const fullReply=await readGroqCompatibleStream(response,partial=>{
+          assistantMessage.content=partial;
+          c.updated=Date.now();
+          save();
+          render();
+          $("chatArea").scrollTop=$("chatArea").scrollHeight;
+        });
 
-        while(true){
-          const {value,done}=await reader.read();
-          if(done)break;
-
-          buffer+=decoder.decode(value,{stream:true});
-
-          const events=buffer.split(/\r?\n\r?\n/);
-          buffer=events.pop()||"";
-
-          for(const event of events){
-            const lines=event.split(/\r?\n/);
-
-            for(const line of lines){
-              if(!line.startsWith("data:"))continue;
-
-              const raw=line.slice(5).trim();
-              if(!raw||raw==="[DONE]")continue;
-
-              
-let chunk;
-
-try{
-  chunk=JSON.parse(raw);
-}catch{
-  continue;
-}
-
-// Show the real error returned by the Cloudflare Worker.
-if(chunk?.error){
-  const errorMessage = typeof chunk.error === "string"
-    ? chunk.error
-    : chunk.error.message || JSON.stringify(chunk.error);
-
-  throw new Error(errorMessage);
-}
-
-const parts=chunk?.candidates?.[0]?.content?.parts||[];
-
-
-              for(const part of parts){
-                if(typeof part.text==="string"){
-                  fullReply+=part.text;
-                  assistantMessage.content=fullReply;
-                  save();
-                  render();
-                  $("chatArea").scrollTop=$("chatArea").scrollHeight;
-                }
-              }
-
-              const finish=chunk?.candidates?.[0]?.finishReason;
-              if(finish==="SAFETY"||finish==="RECITATION"){
-                throw new Error("The response was stopped by the AI safety filter.");
-              }
-            }
-          }
-        }
-
-        buffer+=decoder.decode();
-
-        if(!fullReply.trim()){
-  throw new Error(
-    "The AI stream ended without returning any text. Please check the Cloudflare Worker logs for the actual error."
-  );
-}
-
+        if(!fullReply.trim())throw new Error("The AI stream ended without returning any text. Check your Cloudflare Worker logs.");
         if(localStorage.getItem("vamnex_speak_replies")==="true")speak(fullReply);
       }
     }
 
-  }catch(e){
-    c.messages.push({
-      role:"assistant",
-      content:e.name==="AbortError"?"Response stopped.":"I couldn't complete that request.\n\n"+e.message
-    });
+    c.updated=Date.now();
+
+  }catch(error){
+    if(error.name==="AbortError"){
+      if(assistantMessage&&!assistantMessage.content.trim())c.messages=c.messages.filter(m=>m!==assistantMessage);
+      else if(assistantMessage)assistantMessage.content+="\n\n_Response stopped._";
+      else c.messages.push({role:"assistant",content:"Response stopped."});
+    }else{
+      const message="I couldn't complete that request.\n\n"+(error.message||"An unexpected error occurred.");
+      if(assistantMessage){
+        assistantMessage.content=assistantMessage.content
+          ?assistantMessage.content+"\n\n"+message:message;
+      }else{
+        c.messages.push({role:"assistant",content:message});
+      }
+    }
   }finally{
     busy=false;
     controller=null;
+    c.updated=Date.now();
     save();
     render();
     $("sendButton").textContent="↑";
@@ -2153,78 +1383,55 @@ const parts=chunk?.candidates?.[0]?.content?.parts||[];
   }
 }
 
-
 function regenerate(){
   if(busy)return;
-
   const c=chatNow();
   if(!c)return;
 
-  while(c.messages.length&&c.messages.at(-1).role==="assistant")c.messages.pop();
-
-  const last=c.messages.at(-1);
+  while(c.messages.length&&c.messages[c.messages.length-1].role==="assistant")c.messages.pop();
+  const last=c.messages[c.messages.length-1];
   if(!last||last.role!=="user")return;
 
-  const t=last.content.replace(/\n\[Attached:.*?\]$/,"");
+  const text=last.content.replace(/\n\[Attached:.*?\]$/,"");
+  if(last.content.includes("[Attached:")){
+    toast("Regeneration of an attached file requires uploading the file again.");
+    return;
+  }
   c.messages.pop();
   save();
   render();
-  sendMessage(t);
-}
-
-function exportConversation(c,filename){
-  if(!c||!c.messages.length){
-    toast("No conversation to export.");
-    return;
-  }
-
-  const txt=c.messages.map(m=>
-    (m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content
-  ).join("\n\n--------------------\n\n");
-
-  downloadText(txt,filename||"vamnex-conversation.txt");
+  sendMessage(text);
 }
 
 function downloadText(content,filename){
   const a=document.createElement("a");
   const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
-
-  a.href=url;
-  a.download=filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+function exportConversation(c,filename){
+  if(!c||!c.messages.length){toast("No conversation to export.");return;}
+  const text=c.messages.map(m=>(m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content)
+    .join("\n\n--------------------\n\n");
+  downloadText(text,filename||"vamnex-conversation.txt");
+}
+
 function exportAllConversations(){
-  if(!conversations.length){
-    toast("There are no conversations to export.");
-    return;
-  }
-
-  const txt=conversations.map(c=>
-    "CONVERSATION: "+c.title+"\n\n"+
-    c.messages.map(m=>(m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content)
-      .join("\n\n")
-  ).join("\n\n==============================\n\n");
-
-  downloadText(txt,"vamnex-all-conversations.txt");
+  if(!conversations.length){toast("There are no conversations to export.");return;}
+  const text=conversations.map(c=>"CONVERSATION: "+c.title+"\n\n"+
+    c.messages.map(m=>(m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content).join("\n\n"))
+    .join("\n\n==============================\n\n");
+  downloadText(text,"vamnex-all-conversations.txt");
   toast("All conversations exported.");
 }
 
 async function deleteCloudConversation(id){
-  if(!id)return false;
-  if(!currentUser)return true;
-
+  if(!id||!currentUser)return true;
   try{
-    await db.collection("users")
-      .doc(currentUser.uid)
-      .collection("conversations")
-      .doc(String(id))
-      .delete();
-
+    await db.collection("users").doc(currentUser.uid)
+      .collection("conversations").doc(String(id)).delete();
     return true;
   }catch(error){
     console.error("Cloud conversation deletion failed:",error);
@@ -2235,44 +1442,25 @@ async function deleteCloudConversation(id){
 
 async function deleteCurrentConversation(){
   const c=chatNow();
-
-  if(!c||!c.messages.length){
-    toast("There is no conversation to delete.");
-    return;
-  }
-
+  if(!c||!c.messages.length){toast("There is no conversation to delete.");return;}
   if(!confirm("Delete the current conversation? This cannot be undone."))return;
-
-  const deleted=await deleteCloudConversation(currentId);
-  if(!deleted)return;
-
-  conversations=conversations.filter(x=>x.id!==currentId);
+  if(!(await deleteCloudConversation(currentId)))return;
+  conversations=conversations.filter(x=>String(x.id)!==String(currentId));
   currentId=conversations[0]?.id||null;
   save();
-
-  if(!currentId)createChat();
-  else render();
-
+  if(!currentId)createChat();else render();
   toast("Conversation deleted.");
 }
 
 async function clearAllConversations(){
-  if(!conversations.length){
-    toast("There are no conversations to clear.");
-    return;
-  }
-
+  if(!conversations.length){toast("There are no conversations to clear.");return;}
   if(!confirm("Delete ALL your conversations? This cannot be undone."))return;
 
   if(currentUser){
     try{
-      const ref=db.collection("users")
-        .doc(currentUser.uid)
-        .collection("conversations");
-
+      const ref=db.collection("users").doc(currentUser.uid).collection("conversations");
       const snapshot=await ref.get();
       const docs=snapshot.docs;
-
       for(let i=0;i<docs.length;i+=450){
         const batch=db.batch();
         docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
@@ -2285,6 +1473,8 @@ async function clearAllConversations(){
     }
   }
 
+  Object.values(cloudSaveTimers).forEach(clearTimeout);
+  cloudSaveTimers={};
   conversations=[];
   currentId=null;
   save();
@@ -2302,45 +1492,35 @@ function openSettings(tab){
   $("emojiPreference").checked=localStorage.getItem("vamnex_emoji_preference")!=="false";
   $("speechRate").value=localStorage.getItem("vamnex_speech_rate")||"1";
   $("notificationsEnabled").checked=localStorage.getItem("vamnex_notifications_enabled")==="true";
-
   updateNotificationStatus();
+  updateAccountStatusUI();
   showSettingsTab(tab||"account");
-
   $("settingsModal").style.display="flex";
   closeSidebar();
 }
 
-function closeSettings(){
-  $("settingsModal").style.display="none";
-}
+function closeSettings(){$("settingsModal").style.display="none";}
 
 function showSettingsTab(tab){
-  document.querySelectorAll("[data-settings-tab]").forEach(b=>{
-    b.classList.toggle("active",b.dataset.settingsTab===tab);
+  document.querySelectorAll("[data-settings-tab]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.settingsTab===tab);
   });
-
-  document.querySelectorAll(".settings-panel").forEach(p=>{
-    p.classList.toggle("active",p.id==="panel-"+tab);
+  document.querySelectorAll(".settings-panel").forEach(panel=>{
+    panel.classList.toggle("active",panel.id==="panel-"+tab);
   });
 }
 
-document.querySelectorAll("[data-settings-tab]").forEach(b=>{
-  b.addEventListener("click",()=>showSettingsTab(b.dataset.settingsTab));
+document.querySelectorAll("[data-settings-tab]").forEach(button=>{
+  button.addEventListener("click",()=>showSettingsTab(button.dataset.settingsTab));
 });
 
 function saveSettings(){
-  const u=$("apiEndpoint").value.trim();
+  const endpoint=$("apiEndpoint").value.trim();
 
-  if(u&&!/^https:\/\/.+/i.test(u)){
-    showSettingsTab("help");
-    toast("Please enter a valid HTTPS Worker URL.");
-    return;
-  }
-
-  if(u){
+  if(endpoint){
     try{
-      const parsed=new URL(u);
-      if(parsed.protocol!=="https:")throw new Error("HTTPS required");
+      const parsed=new URL(endpoint);
+      if(parsed.protocol!=="https:"||!parsed.hostname)throw new Error();
     }catch{
       showSettingsTab("help");
       toast("Please enter a valid HTTPS Worker URL.");
@@ -2348,7 +1528,7 @@ function saveSettings(){
     }
   }
 
-  localStorage.setItem(ENDPOINT_KEY,u);
+  localStorage.setItem(ENDPOINT_KEY,endpoint.replace(/\/+$/,""));
   localStorage.setItem("vamnex_voice_language",$("voiceLanguage").value);
   localStorage.setItem("vamnex_speak_replies",$("speakReplies").checked?"true":"false");
   localStorage.setItem(THEME_KEY,$("themePreference").value);
@@ -2370,200 +1550,30 @@ function updateNotificationStatus(){
     $("notificationPermissionButton").textContent="Unavailable";
     return;
   }
-
-  const p=Notification.permission;
-
-  $("notificationStatus").textContent=
-    p==="granted"?"Browser permission granted.":
-    p==="denied"?"Permission blocked in browser settings.":"Permission has not been requested.";
-
-  $("notificationPermissionButton").textContent=
-    p==="granted"?"Enabled":p==="denied"?"Blocked":"Enable";
-
-  $("notificationPermissionButton").disabled=p==="granted";
+  const permission=Notification.permission;
+  $("notificationStatus").textContent=permission==="granted"
+    ?"Browser permission granted."
+    :permission==="denied"?"Permission blocked in browser settings."
+    :"Permission has not been requested.";
+  $("notificationPermissionButton").textContent=permission==="granted"
+    ?"Enabled":permission==="denied"?"Blocked":"Enable";
+  $("notificationPermissionButton").disabled=permission==="granted"||permission==="denied";
 }
 
 async function requestNotificationPermission(){
-  if(!("Notification"in window)){
-    toast("Notifications are not supported in this browser.");
-    return;
-  }
-
+  if(!("Notification"in window)){toast("Notifications are not supported in this browser.");return;}
   try{
     const result=await Notification.requestPermission();
     updateNotificationStatus();
-
-    if(result==="granted")toast("Browser notification permission granted.");
-    else toast("Notification permission was not granted.");
-  }catch{
-    toast("Could not request notification permission.");
-  }
+    toast(result==="granted"?"Browser notification permission granted.":"Notification permission was not granted.");
+  }catch{toast("Could not request notification permission.");}
 }
 
-$("sendButton").addEventListener("click",()=>{
-  if(busy)controller?.abort();
-  else sendMessage($("messageInput").value);
-});
-
-$("messageInput").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.shiftKey){
-    e.preventDefault();
-    if(!busy)sendMessage($("messageInput").value);
-  }
-});
-
-$("messageInput").addEventListener("input",e=>{
-  e.target.style.height="32px";
-  e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";
-});
-
-$("historySearch").addEventListener("input",renderHistory);
-$("newChat").addEventListener("click",createChat);
-$("newChatTop").addEventListener("click",createChat);
-
-$("menuButton").addEventListener("click",()=>{
-  $("sidebar").classList.add("open");
-  $("overlay").classList.add("show");
-});
-
-$("overlay").addEventListener("click",closeSidebar);
-$("themeButton").addEventListener("click",toggleTheme);
-$("themeTop").addEventListener("click",toggleTheme);
-
-$("attachButton").addEventListener("click",()=>$("fileInput").click());
-
-$("fileInput").addEventListener("change",e=>{
-  if(e.target.files[0])updateFile(e.target.files[0]);
-  e.target.value="";
-});
-
-$("cameraInput").addEventListener("change",e=>{
-  if(e.target.files[0])updateFile(e.target.files[0]);
-  e.target.value="";
-});
-
-$("voiceButton").addEventListener("click",()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-
-  if(!SR){
-    toast("Voice input is not supported in this browser. Try Chrome.");
-    return;
-  }
-
-  const r=new SR();
-  r.lang=speechLang()==="auto"?"en-IN":speechLang();
-  r.interimResults=false;
-  r.maxAlternatives=1;
-
-  r.onresult=e=>{
-    $("messageInput").value+=($("messageInput").value?" ":"")+e.results[0][0].transcript;
-    $("messageInput").dispatchEvent(new Event("input"));
-  };
-
-  r.onerror=e=>toast("Voice input issue: "+(e.error||"please try again"));
-
-  try{
-    r.start();
-    toast("Listening...");
-  }catch{
-    toast("Could not start voice input. Please try again.");
-  }
-});
-
-$("settingsButton").addEventListener("click",()=>openSettings("account"));
-$("closeSettings").addEventListener("click",closeSettings);
-$("cancelSettings").addEventListener("click",closeSettings);
-$("saveSettings").addEventListener("click",saveSettings);
-
-$("settingsModal").addEventListener("click",e=>{
-  if(e.target===$("settingsModal"))closeSettings();
-});
-
-$("exportButton").addEventListener("click",()=>{
-  exportConversation(chatNow(),"vamnex-conversation.txt");
-});
-
-$("exportCurrentButton").addEventListener("click",()=>{
-  exportConversation(chatNow(),"vamnex-conversation.txt");
-});
-
-$("exportAllButton").addEventListener("click",exportAllConversations);
-$("deleteCurrentButton").addEventListener("click",deleteCurrentConversation);
-$("clearAllButton").addEventListener("click",clearAllConversations);
-
-$("notificationPermissionButton").addEventListener("click",requestNotificationPermission);
-
-$("testVoiceButton").addEventListener("click",()=>{
-  speak("Hello! This is a voice playback test from VAMNEX AI.");
-});
-
-
-$("googleSignInButton").addEventListener("click",signInWithGoogle);
-
-$("switchAccountButton").addEventListener("click",switchGoogleAccount);
-
-$("signOutButton").addEventListener("click",signOutAccount);
-
-$("emailSignInButton").addEventListener("click",signInWithEmail);
-
-$("emailRegisterButton").addEventListener("click",registerWithEmail);
-
-$("resetPasswordButton").addEventListener("click",resetEmailPassword);
-
-$("testBackendButton").addEventListener("click",()=>{
-  const u=$("apiEndpoint").value.trim();
-
-  if(!u){
-    toast("Enter your Cloudflare Worker URL first.");
-    return;
-  }
-
-  try{
-    const parsed=new URL(u);
-    if(parsed.protocol!=="https:")throw new Error();
-    toast("URL format looks valid. This does not test Worker availability.");
-  }catch{
-    toast("Please enter a valid HTTPS URL.");
-  }
-});
-
-$("sendFeedbackButton").addEventListener("click",()=>{
-  const feedback=$("feedbackText").value.trim();
-
-  if(!feedback){
-    toast("Please enter your feedback first.");
-    return;
-  }
-
-  const subject=encodeURIComponent("VAMNEX AI Feedback");
-  const body=encodeURIComponent(feedback);
-  window.location.href="mailto:?subject="+subject+"&body="+body;
-});
-
-$("notificationsEnabled").addEventListener("change",e=>{
-  localStorage.setItem("vamnex_notifications_enabled",e.target.checked?"true":"false");
-});
-
-if(conversations.length){
-  currentId=conversations[0].id;
-}else{
-  const c={
-    id:Date.now().toString(),
-    title:"New chat",
-    messages:[],
-    updated:Date.now()
-  };
-  conversations.unshift(c);
-  currentId=c.id;
-  save();
-}
-
-render();
-  function showAuthMessage(message,isError=false){
-  const el=$("authMessage");
-  if(!el)return;
-  el.textContent=message;
-  el.style.color=isError?"#ff8585":"#6fd7a1";
+function showAuthMessage(message,isError=false){
+  const element=$("authMessage");
+  if(!element)return;
+  element.textContent=message;
+  element.style.color=isError?"#ff8585":"#6fd7a1";
 }
 
 function updateAccountUI(user){
@@ -2583,15 +1593,28 @@ function updateAccountUI(user){
   $("googleSignInButton").textContent=user?"Google account connected":"Continue with Google";
   $("signOutButton").disabled=!user;
   $("switchAccountButton").disabled=!user;
-
   showAuthMessage(user?"Your account is connected.":"You are using guest mode.");
+  updateAccountStatusUI();
+}
+
+function updateAccountStatusUI(){
+  if(currentUser){
+    $("sessionTypeDescription").textContent="Your conversations are associated with your signed-in account.";
+    $("sessionTypeBadge").textContent="Signed in";
+    $("accountPrivacyDescription").textContent="Your account is connected to Firebase Authentication.";
+    $("accountPrivacyBadge").textContent="Connected";
+    $("accountPrivacyBadge").className="status-pill ready";
+  }else{
+    $("sessionTypeDescription").textContent="Your conversations are stored temporarily in this browser session.";
+    $("sessionTypeBadge").textContent="Guest session";
+    $("accountPrivacyDescription").textContent="Sign in to synchronize conversations across devices.";
+    $("accountPrivacyBadge").textContent="Guest mode";
+    $("accountPrivacyBadge").className="status-pill pending";
+  }
 }
 
 async function loadCloudConversations(user){
-  if(cloudUnsubscribe){
-    cloudUnsubscribe();
-    cloudUnsubscribe=null;
-  }
+  if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null;}
 
   const guestChats=[...conversations];
 
@@ -2601,8 +1624,7 @@ async function loadCloudConversations(user){
     for(const c of guestChats){
       if(!c.id)continue;
       await ref.doc(String(c.id)).set({
-        id:String(c.id),
-        title:String(c.title||"New chat"),
+        id:String(c.id),title:String(c.title||"New chat"),
         messages:Array.isArray(c.messages)?c.messages:[],
         updated:Number(c.updated||Date.now())
       },{merge:true});
@@ -2611,50 +1633,42 @@ async function loadCloudConversations(user){
     sessionStorage.removeItem(STORAGE_KEY);
 
     cloudUnsubscribe=ref.onSnapshot(snapshot=>{
-      const activeChat=busy
-  ? conversations.find(c=>String(c.id)===String(currentId))
-  : null;
+      const localChats=new Map(conversations.map(c=>[String(c.id),c]));
+      const cloudChats=snapshot.docs.map(doc=>{
+        const data=doc.data();
+        const id=String(data.id||doc.id);
+        const local=localChats.get(id);
+        const cloudUpdated=Number(data.updated||0);
 
-const cloudChats=snapshot.docs.map(doc=>{
-  const data=doc.data();
-  const id=String(data.id||doc.id);
+        // Keep newer local data while a delayed cloud save is pending.
+        if(local&&(
+          (busy&&String(local.id)===String(currentId))||
+          Number(local.updated||0)>cloudUpdated
+        ))return local;
 
-  if(activeChat && String(activeChat.id)===id){
-    return activeChat;
-  }
+        return {
+          id,title:data.title||"New chat",
+          messages:Array.isArray(data.messages)?data.messages:[],
+          updated:cloudUpdated||Date.now()
+        };
+      });
 
-  return {
-    id,
-    title:data.title||"New chat",
-    messages:Array.isArray(data.messages)?data.messages:[],
-    updated:Number(data.updated||Date.now())
-  };
-});
+      conversations=cloudChats;
+      conversations.sort((a,b)=>Number(b.updated||0)-Number(a.updated||0));
 
-if(activeChat && !cloudChats.some(c=>String(c.id)===String(activeChat.id))){
-  cloudChats.unshift(activeChat);
-}
-
-conversations=cloudChats;
-
-      conversations.sort((a,b)=>b.updated-a.updated);
-
-      if(!conversations.some(c=>c.id===currentId)){
+      if(!conversations.some(c=>String(c.id)===String(currentId))){
         currentId=conversations[0]?.id||null;
       }
 
       if(!currentId){
         const c={
           id:Date.now().toString()+Math.random().toString(16).slice(2,6),
-          title:"New chat",
-          messages:[],
-          updated:Date.now()
+          title:"New chat",messages:[],updated:Date.now()
         };
         conversations.unshift(c);
         currentId=c.id;
         save();
       }
-
       render();
     },error=>{
       console.error("Firestore listener error:",error);
@@ -2666,138 +1680,93 @@ conversations=cloudChats;
   }
 }
 
-
 async function registerWithEmail(){
   if(authBusy)return;
-
   const name=$("authName").value.trim();
   const email=$("authEmail").value.trim();
   const password=$("authPassword").value;
 
   if(!name||!email||!password){
-    showAuthMessage("Enter your name, email address and password.",true);
-    return;
+    showAuthMessage("Enter your name, email address and password.",true);return;
   }
-
   if(password.length<6){
-    showAuthMessage("Password must contain at least 6 characters.",true);
-    return;
+    showAuthMessage("Password must contain at least 6 characters.",true);return;
   }
 
   try{
     authBusy=true;
-
     const result=await auth.createUserWithEmailAndPassword(email,password);
-
-    await result.user.updateProfile({
-      displayName:name
-    });
-
+    await result.user.updateProfile({displayName:name});
+    await result.user.sendEmailVerification();
     currentUser=result.user;
     updateAccountUI(result.user);
-
-    await result.user.sendEmailVerification();
-
     showAuthMessage("Account created successfully. Verification email sent.");
     toast("Your account was created successfully.");
-
   }catch(error){
     showAuthMessage(error.message,true);
-  }finally{
-    authBusy=false;
-  }
+  }finally{authBusy=false;}
 }
-
 
 async function signInWithEmail(){
   if(authBusy)return;
-
   const email=$("authEmail").value.trim();
   const password=$("authPassword").value;
-
-  if(!email||!password){
-    showAuthMessage("Enter your email address and password.",true);
-    return;
-  }
-
+  if(!email||!password){showAuthMessage("Enter your email address and password.",true);return;}
   try{
     authBusy=true;
     await auth.signInWithEmailAndPassword(email,password);
     showAuthMessage("Sign-in successful.");
     closeSettings();
-  }catch(error){
-    showAuthMessage(error.message,true);
-  }finally{
-    authBusy=false;
-  }
+  }catch(error){showAuthMessage(error.message,true);}
+  finally{authBusy=false;}
 }
 
 async function resetEmailPassword(){
   const email=$("authEmail").value.trim();
-
-  if(!email){
-    showAuthMessage("Enter your email address first.",true);
-    return;
-  }
-
+  if(!email){showAuthMessage("Enter your email address first.",true);return;}
   try{
     await auth.sendPasswordResetEmail(email);
     showAuthMessage("Password reset email sent. Check your inbox.");
-  }catch(error){
-    showAuthMessage(error.message,true);
-  }
+  }catch(error){showAuthMessage(error.message,true);}
 }
 
 async function signInWithGoogle(){
   if(authBusy)return;
-
   try{
     authBusy=true;
     const provider=new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({prompt:"select_account"});
     await auth.signInWithPopup(provider);
     closeSettings();
-  }catch(error){
-    showAuthMessage(error.message,true);
-  }finally{
-    authBusy=false;
-  }
+  }catch(error){showAuthMessage(error.message,true);}
+  finally{authBusy=false;}
 }
 
 async function switchGoogleAccount(){
+  if(authBusy)return;
   try{
+    authBusy=true;
     const provider=new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({prompt:"select_account"});
     await auth.signInWithPopup(provider);
-  }catch(error){
-    showAuthMessage(error.message,true);
-  }
+  }catch(error){showAuthMessage(error.message,true);}
+  finally{authBusy=false;}
 }
 
 async function signOutAccount(){
-  if(!currentUser){
-    toast("You are already using guest mode.");
-    return;
-  }
-
+  if(!currentUser){toast("You are already using guest mode.");return;}
   if(!confirm("Sign out of your VAMNEX AI account?"))return;
-
   try{
     await auth.signOut();
     toast("Signed out successfully.");
-  }catch(error){
-    toast("Sign-out failed: "+error.message);
-  }
+  }catch(error){toast("Sign-out failed: "+error.message);}
 }
 
 auth.onAuthStateChanged(async user=>{
   currentUser=user||null;
   authReady=true;
 
-  if(cloudUnsubscribe){
-    cloudUnsubscribe();
-    cloudUnsubscribe=null;
-  }
+  if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null;}
 
   if(user){
     updateAccountUI(user);
@@ -2806,27 +1775,154 @@ auth.onAuthStateChanged(async user=>{
     try{
       conversations=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"[]");
       if(!Array.isArray(conversations))conversations=[];
-    }catch{
-      conversations=[];
-    }
+    }catch{conversations=[];}
 
     if(!conversations.length){
-      const c={
-        id:Date.now().toString(),
-        title:"New chat",
-        messages:[],
-        updated:Date.now()
-      };
+      const c={id:Date.now().toString(),title:"New chat",messages:[],updated:Date.now()};
       conversations=[c];
       sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
     }
-
     currentId=conversations[0]?.id||null;
     updateAccountUI(null);
     render();
   }
 });
- 
+
+/* Main interface events */
+
+$("sendButton").addEventListener("click",()=>{
+  if(busy)controller?.abort();
+  else sendMessage($("messageInput").value);
+});
+
+$("messageInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey){
+    event.preventDefault();
+    if(!busy)sendMessage($("messageInput").value);
+  }
+});
+
+$("messageInput").addEventListener("input",event=>{
+  event.target.style.height="32px";
+  event.target.style.height=Math.min(event.target.scrollHeight,150)+"px";
+});
+
+$("historySearch").addEventListener("input",renderHistory);
+$("newChat").addEventListener("click",createChat);
+$("newChatTop").addEventListener("click",createChat);
+
+$("menuButton").addEventListener("click",()=>{
+  $("sidebar").classList.add("open");
+  $("overlay").classList.add("show");
+});
+$("overlay").addEventListener("click",closeSidebar);
+$("themeButton").addEventListener("click",toggleTheme);
+$("themeTop").addEventListener("click",toggleTheme);
+
+$("attachButton").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",event=>{
+  if(event.target.files[0])updateFile(event.target.files[0]);
+  event.target.value="";
+});
+$("cameraInput").addEventListener("change",event=>{
+  if(event.target.files[0])updateFile(event.target.files[0]);
+  event.target.value="";
+});
+
+$("voiceButton").addEventListener("click",()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){toast("Voice input is not supported in this browser. Try Chrome.");return;}
+
+  const recognition=new SpeechRecognition();
+  const selectedLanguage=speechLang();
+  recognition.lang=selectedLanguage==="auto"?"en-IN":selectedLanguage;
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+
+  recognition.onresult=event=>{
+    $("messageInput").value+=($("messageInput").value?" ":"")+event.results[0][0].transcript;
+    $("messageInput").dispatchEvent(new Event("input"));
+  };
+  recognition.onerror=event=>toast("Voice input issue: "+(event.error||"please try again"));
+  try{recognition.start();toast("Listening...");}
+  catch{toast("Could not start voice input. Please try again.");}
+});
+
+$("settingsButton").addEventListener("click",()=>openSettings("account"));
+$("closeSettings").addEventListener("click",closeSettings);
+$("cancelSettings").addEventListener("click",closeSettings);
+$("saveSettings").addEventListener("click",saveSettings);
+$("settingsModal").addEventListener("click",event=>{
+  if(event.target===$("settingsModal"))closeSettings();
+});
+
+$("exportButton").addEventListener("click",()=>exportConversation(chatNow(),"vamnex-conversation.txt"));
+$("exportCurrentButton").addEventListener("click",()=>exportConversation(chatNow(),"vamnex-conversation.txt"));
+$("exportAllButton").addEventListener("click",exportAllConversations);
+$("deleteCurrentButton").addEventListener("click",deleteCurrentConversation);
+$("clearAllButton").addEventListener("click",clearAllConversations);
+
+$("notificationPermissionButton").addEventListener("click",requestNotificationPermission);
+$("notificationsEnabled").addEventListener("change",event=>{
+  localStorage.setItem("vamnex_notifications_enabled",event.target.checked?"true":"false");
+});
+$("testVoiceButton").addEventListener("click",()=>{
+  speak("Hello! This is a voice playback test from VAMNEX AI.");
+});
+
+$("googleSignInButton").addEventListener("click",signInWithGoogle);
+$("switchAccountButton").addEventListener("click",switchGoogleAccount);
+$("signOutButton").addEventListener("click",signOutAccount);
+$("emailSignInButton").addEventListener("click",signInWithEmail);
+$("emailRegisterButton").addEventListener("click",registerWithEmail);
+$("resetPasswordButton").addEventListener("click",resetEmailPassword);
+
+$("testBackendButton").addEventListener("click",async()=>{
+  const endpoint=$("apiEndpoint").value.trim();
+  if(!endpoint){toast("Enter your Cloudflare Worker URL first.");return;}
+  let base;
+  try{
+    const parsed=new URL(endpoint);
+    if(parsed.protocol!=="https:"||!parsed.hostname)throw new Error();
+    base=parsed.origin+parsed.pathname.replace(/\/+$/,"").replace(/\/(chat|chat-stream)$/i,"");
+  }catch{toast("Please enter a valid HTTPS URL.");return;}
+
+  const button=$("testBackendButton");
+  button.disabled=true;
+  button.textContent="Checking...";
+  try{
+    const response=await fetch(base,{method:"GET"});
+    if(!response.ok)throw new Error("Worker returned HTTP "+response.status);
+    const data=await response.json();
+    if(data.status!=="online")throw new Error("Worker did not return the expected online status.");
+    toast("Connected: "+(data.provider||"AI backend")+" is online.");
+  }catch(error){
+    toast("Backend check failed: "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="Test backend connection";
+  }
+});
+
+$("sendFeedbackButton").addEventListener("click",()=>{
+  const feedback=$("feedbackText").value.trim();
+  if(!feedback){toast("Please enter your feedback first.");return;}
+  const subject=encodeURIComponent("VAMNEX AI Feedback");
+  const body=encodeURIComponent(feedback);
+  window.location.href="mailto:?subject="+subject+"&body="+body;
+});
+
+/* Initialize local guest history before Firebase auth finishes. */
+
+if(conversations.length){
+  currentId=conversations[0].id;
+}else{
+  const c={id:Date.now().toString(),title:"New chat",messages:[],updated:Date.now()};
+  conversations.unshift(c);
+  currentId=c.id;
+  save();
+}
+render();
 </script>
 </body>
 </html>
