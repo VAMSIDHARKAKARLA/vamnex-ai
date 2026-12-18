@@ -149,9 +149,49 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .bubble table{border-collapse:collapse;width:100%;font-size:13px;min-width:300px}
 .bubble th,.bubble td{border:1px solid var(--border);padding:8px;text-align:left}
 .bubble th{background:var(--panel2)}
-.msg-actions{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
-.msg-actions button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:4px 6px}
-.msg-actions button:hover{color:var(--accent)}
+
+.msg-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+
+.msg-actions button{
+  width:34px;
+  height:34px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--muted);
+  padding:7px;
+  cursor:pointer;
+  transition:background .2s,color .2s;
+}
+
+.msg-actions button:hover{
+  color:var(--accent);
+  background:rgba(128,128,128,.12);
+}
+
+.msg-actions button svg{
+  width:18px;
+  height:18px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.msg-actions button.active{
+  color:var(--accent);
+}
+
 .typing{color:var(--muted);font-size:13px;padding:12px}
 .composer-wrap{
   flex-shrink:0;padding:10px 18px 15px;
@@ -1038,36 +1078,90 @@ function render(){
         <div class="msg-avatar">${isUser?"V":"AI"}</div>
         <div class="message-content">
           <div class="bubble">${content}</div>
-          ${!isUser?`<div class="msg-actions">
-            <button type="button" data-copy="${i}">Copy</button>
-            <button type="button" data-speak="${i}">Read aloud</button>
-            <button type="button" data-regenerate="${i}">Regenerate</button>
-          </div>`:""}
+          
+${!isUser?`<div class="msg-actions">
+  <button type="button" data-copy="${i}" title="Copy" aria-label="Copy">
+    <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+  <button type="button" data-like="${i}" title="Like" aria-label="Like" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>
+  </button>
+  <button type="button" data-speak="${i}" title="Read aloud" aria-label="Read aloud">
+    <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+  </button>
+  <button type="button" data-share="${i}" title="Share" aria-label="Share">
+    <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg>
+  </button>
+  <button type="button" data-regenerate="${i}" title="Regenerate" aria-label="Regenerate">
+    <svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+  </button>
+</div>`:""}
+
         </div>
       </div>`;
     }).join("");
 
-    chatContent.querySelectorAll("[data-copy]").forEach(button=>{
-      button.addEventListener("click",async()=>{
-        const message=c.messages[Number(button.dataset.copy)];
-        if(!message)return;
-        try{
-          await navigator.clipboard.writeText(message.content??"");
-          toast("Copied");
-        }catch{toast("Copy was not available.");}
-      });
-    });
+    
+chatContent.querySelectorAll("[data-copy]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const message=c.messages[Number(button.dataset.copy)];
+    if(!message)return;
+    try{
+      await navigator.clipboard.writeText(message.content??"");
+      toast("Copied");
+    }catch{
+      toast("Copy was not available.");
+    }
+  });
+});
 
-    chatContent.querySelectorAll("[data-speak]").forEach(button=>{
-      button.addEventListener("click",()=>{
-        const message=c.messages[Number(button.dataset.speak)];
-        if(message)speak(message.content??"");
-      });
-    });
+chatContent.querySelectorAll("[data-like]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const liked=button.classList.toggle("active");
+    button.setAttribute("aria-pressed",String(liked));
+    toast(liked?"Liked":"Like removed");
+  });
+});
 
-    chatContent.querySelectorAll("[data-regenerate]").forEach(button=>{
-      button.addEventListener("click",()=>regenerate());
-    });
+chatContent.querySelectorAll("[data-speak]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const message=c.messages[Number(button.dataset.speak)];
+    if(message)speak(message.content??"",button);
+  });
+});
+
+chatContent.querySelectorAll("[data-share]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const message=c.messages[Number(button.dataset.share)];
+    if(!message)return;
+    const shareText=message.content??"";
+
+    if(navigator.share){
+      try{
+        await navigator.share({
+          title:"VAMNEX AI",
+          text:shareText
+        });
+      }catch(error){
+        if(error.name!=="AbortError"){
+          toast("Unable to share.");
+        }
+      }
+    }else{
+      try{
+        await navigator.clipboard.writeText(shareText);
+        toast("Response copied for sharing");
+      }catch{
+        toast("Sharing is not available.");
+      }
+    }
+  });
+});
+
+chatContent.querySelectorAll("[data-regenerate]").forEach(button=>{
+  button.addEventListener("click",()=>regenerate());
+});
+
   }
   chatArea.scrollTop=chatArea.scrollHeight;
 }
@@ -1094,11 +1188,17 @@ function renderHistory(){
   history.querySelectorAll(".history-item").forEach(element=>{
     const id=element.dataset.id;
     element.addEventListener("click",()=>{
-      if(longPressTriggered){longPressTriggered=false;return;}
-      currentId=id;
-      render();
-      closeSidebar();
-    });
+  if(longPressTriggered){longPressTriggered=false;return;}
+
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+  }
+  activeSpeechButton=null;
+
+  currentId=id;
+  render();
+  closeSidebar();
+});
     element.addEventListener("contextmenu",event=>{
       event.preventDefault();
       showHistoryMenu(id,event.clientX,event.clientY);
@@ -1235,20 +1335,77 @@ function detectSpeechLang(text){
   if(/[\u0D00-\u0D7F]/.test(text))return"ml-IN";
   return"en-IN";
 }
-function speak(text){
+let activeSpeechButton = null;
+function speak(text,button){
   if(!("speechSynthesis"in window)){
     toast("Speech playback is not supported in this browser.");
     return;
   }
+
+  const speakerIcon='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>';
+  const stopIcon='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+  if(activeSpeechButton===button && speechSynthesis.speaking){
+    speechSynthesis.cancel();
+    button.innerHTML=speakerIcon;
+    button.title="Read aloud";
+    button.setAttribute("aria-label","Read aloud");
+    button.classList.remove("active");
+    activeSpeechButton=null;
+    return;
+  }
+
+  if(activeSpeechButton){
+    activeSpeechButton.innerHTML=speakerIcon;
+    activeSpeechButton.title="Read aloud";
+    activeSpeechButton.setAttribute("aria-label","Read aloud");
+    activeSpeechButton.classList.remove("active");
+  }
+
   speechSynthesis.cancel();
+
   const utterance=new SpeechSynthesisUtterance(text);
   utterance.lang=detectSpeechLang(text);
   utterance.rate=Number(localStorage.getItem("vamnex_speech_rate")||"1");
+
   const voices=speechSynthesis.getVoices();
-  const match=voices.find(v=>v.lang.toLowerCase().startsWith(utterance.lang.split("-")[0].toLowerCase()));
+  const match=voices.find(v=>
+    v.lang.toLowerCase().startsWith(
+      utterance.lang.split("-")[0].toLowerCase()
+    )
+  );
+
   if(match)utterance.voice=match;
+
+  activeSpeechButton=button;
+  button.innerHTML=stopIcon;
+  button.title="Stop";
+  button.setAttribute("aria-label","Stop");
+  button.classList.add("active");
+
+  utterance.onend=()=>{
+    if(activeSpeechButton===button){
+      button.innerHTML=speakerIcon;
+      button.title="Read aloud";
+      button.setAttribute("aria-label","Read aloud");
+      button.classList.remove("active");
+      activeSpeechButton=null;
+    }
+  };
+
+  utterance.onerror=()=>{
+    if(activeSpeechButton===button){
+      button.innerHTML=speakerIcon;
+      button.title="Read aloud";
+      button.setAttribute("aria-label","Read aloud");
+      button.classList.remove("active");
+      activeSpeechButton=null;
+    }
+  };
+
   speechSynthesis.speak(utterance);
 }
+
 
 function responseStyleInstruction(){
   const pref=localStorage.getItem("vamnex_response_preference")||"adaptive";
