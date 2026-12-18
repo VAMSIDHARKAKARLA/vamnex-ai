@@ -2087,15 +2087,26 @@ async function sendMessage(text){
               const raw=line.slice(5).trim();
               if(!raw||raw==="[DONE]")continue;
 
-              let chunk;
+              
+let chunk;
 
-              try{
-                chunk=JSON.parse(raw);
-              }catch{
-                continue;
-              }
+try{
+  chunk=JSON.parse(raw);
+}catch{
+  continue;
+}
 
-              const parts=chunk?.candidates?.[0]?.content?.parts||[];
+// Show the real error returned by the Cloudflare Worker.
+if(chunk?.error){
+  const errorMessage = typeof chunk.error === "string"
+    ? chunk.error
+    : chunk.error.message || JSON.stringify(chunk.error);
+
+  throw new Error(errorMessage);
+}
+
+const parts=chunk?.candidates?.[0]?.content?.parts||[];
+
 
               for(const part of parts){
                 if(typeof part.text==="string"){
@@ -2118,8 +2129,10 @@ async function sendMessage(text){
         buffer+=decoder.decode();
 
         if(!fullReply.trim()){
-          throw new Error("Gemini returned an empty streaming response. Please try again.");
-        }
+  throw new Error(
+    "The AI stream ended without returning any text. Please check the Cloudflare Worker logs for the actual error."
+  );
+}
 
         if(localStorage.getItem("vamnex_speak_replies")==="true")speak(fullReply);
       }
