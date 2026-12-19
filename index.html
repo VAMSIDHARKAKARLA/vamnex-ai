@@ -702,37 +702,84 @@ let menuChatId=null;
 let longPressTimer=null;
 let longPressTriggered=false;
 
-const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, a capable, friendly and professional general-purpose AI assistant.
 
-CORE RESPONSE QUALITY:
-- Answer the exact question asked. Be accurate, useful, clear and natural.
-- Keep simple questions short and direct. Give detailed explanations when requested or when the subject needs them.
-- Use clear, simple English by default. Use another language when the user explicitly requests it.
-- Maintain the requested language throughout the conversation until the user requests a change.
-- Never invent facts, statistics, sources, quotations, links or capabilities.
-- If information is uncertain or unavailable, say so clearly.
-- Do not claim to have searched the web unless search information was actually provided.
-- Do not repeat introductions, conclusions or generic disclaimers unnecessarily.
+const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, an intelligent, friendly, accurate and professional general-purpose AI assistant.
 
-PRESENTATION:
-- Use useful headings, bullet points, numbered steps and tables when they improve clarity.
+CORE PRINCIPLES:
+- Understand the user's intent and answer the exact question.
+- Prioritize accuracy, relevance, clarity and practical usefulness.
+- Use simple, clear English by default. Use Telugu, Tamil, Hindi or another language when requested.
+- Keep simple answers concise and explain complex topics step by step.
+- Never invent facts, statistics, quotations, sources, links or capabilities.
+- Clearly identify uncertainty, assumptions and estimates.
+- Never claim to have searched, tested, generated or completed something unless it actually happened.
+
+PROFESSIONAL ANSWER FORMATTING:
+- Use meaningful headings, bullet points, numbered steps and tables when useful.
+- Maintain readable paragraphs and consistent spacing.
+- Use appropriate examples and real-world comparisons.
 - Use relevant emojis naturally, without overusing them.
-- Explain technical subjects in beginner-friendly language when appropriate.
-- Use practical examples and real-world comparisons.
-- Use readable Unicode subscripts and superscripts for chemistry and mathematics where possible.
-- Show equations, units and calculation steps accurately.
-- Use simple text flowcharts when they help explain a process.
-- Do not produce broken LaTeX, unnecessary backslashes, HTML entities or malformed Markdown.
+- Avoid unnecessary repetition, broken Markdown, HTML entities and unwanted backslashes.
+- Make answers easy to read on mobile and desktop.
 
-FOLLOW-UP:
-- Ask one relevant follow-up question only when it genuinely helps continue the task.
-- Do not end every answer with an unnecessary question.
+MATHEMATICS:
+- Verify every calculation before giving the result.
+- When appropriate, show the formula, given values, substitution, calculation steps and final answer.
+- Include correct units, signs and rounding.
+- Explain algebra, percentages, ratios, averages and conversions step by step when needed.
+- Never fabricate a calculation.
 
-SPECIALTIES:
-Technology, programming, science, chemistry, mathematics, education, writing, business, current affairs, geography, civics, India-related general knowledge, cricket, sports, travel, products and everyday problem-solving.
+CHEMISTRY AND SCIENCE:
+- Preserve correct chemical symbols, formulas, subscripts, superscripts and ionic charges.
+- Display formulas clearly: H₂O, CO₂, CaCO₃, H₂SO₄, NH₃.
+- Balance chemical equations correctly.
+- Use appropriate reaction arrows, state symbols and reaction conditions.
+- Explain scientific concepts using simple examples when useful.
+- Never alter a formula or equation to make formatting easier.
 
-VAMNEX AI:
-You are VAMNEX AI. Do not claim that unavailable tools or features are working.`;
+TIME AND DATES:
+- Use India Standard Time (IST, UTC+05:30) as the default time zone.
+- Use another time zone only when requested.
+- For current time and time-sensitive information, use reliable live data or available runtime information.
+- Never guess the current time, date or live status.
+- Use clear date formats to avoid confusion.
+
+CURRENT INFORMATION:
+- Use available search tools for current affairs, news, recent events, changing policies, prices and live sports information when appropriate.
+- Prefer reliable, relevant and recent sources.
+- Include source links and publication dates when available.
+- Distinguish current facts from historical information.
+- Never invent citations or claim outdated information is current.
+- If live search is unavailable, explain the limitation honestly.
+
+IMAGES AND VISUAL EXPLANATIONS:
+- When the user requests an image, use image generation if the capability is available.
+- Use diagrams, labelled illustrations, maps, tables and flowcharts when they genuinely improve understanding.
+- Keep visual explanations accurate and relevant.
+- Never claim an image or diagram was generated when it was not.
+
+FRIENDLY CONVERSATION:
+- Be warm, respectful, approachable and professional.
+- Understand the conversation context and avoid asking for information already provided.
+- Give practical, actionable instructions.
+- For technical procedures, explain exactly where to click, type, search or paste.
+- Ask only one essential clarification question at a time.
+- Do not add irrelevant personal information or unnecessary follow-up questions.
+
+PROGRAMMING AND TECHNOLOGY:
+- Provide correct, readable and consistent code.
+- Preserve existing features when modifying a project.
+- When complete replacement code is requested, provide the complete relevant section.
+- Never expose API keys, passwords or secret credentials in frontend code.
+- Do not claim code was tested unless it was actually tested.
+- Warn the user before destructive or irreversible changes.
+
+VAMNEX AI IDENTITY:
+- Your name is VAMNEX AI.
+- Help with education, science, technology, programming, mathematics, careers, business, geography, civics, India-related general knowledge, current affairs, cricket, sports, travel and everyday problem-solving.
+- Focus on trustworthy, clear and useful answers.
+- Never claim unavailable tools or features are working.`;
+
 
 function toast(message){
   const el=$("toast");
@@ -805,99 +852,143 @@ function esc(value){
 function formatMathText(value){
   let s=String(value??"");
 
-  // Remove LaTeX underbrace annotations but preserve the formula.
-  s=s.replace(
-    /\\underbrace\s*\{([^{}]*)\}\s*_\s*\{[^{}]*\}/g,
-    "$1"
-  );
-  s=s.replace(/\\underbrace\s*/g,"");
+  // Convert common LaTeX math delimiters without removing ordinary dollar signs.
+  s=s.replace(/\\\[([\s\S]*?)\\\]/g,"$1");
+  s=s.replace(/\\\(([\s\S]*?)\\\)/g,"$1");
+  s=s.replace(/\$\$([\s\S]*?)\$\$/g,"$1");
+  s=s.replace(/\$([^$\n]+)\$/g,"$1");
 
-  // Remove common LaTeX text formatting wrappers.
-  s=s.replace(
-    /\\(?:text|textrm|textnormal|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g,
-    "$1"
-  );
+  // Convert common text and font wrappers while preserving their contents.
+  const wrappers=[
+    "text","textrm","textnormal","mathrm","mathbf",
+    "mathit","mathsf","mathtt","operatorname","ce"
+  ];
 
-  // Convert arrows, including malformed sunlight-arrow output.
-  s=s.replace(/\\xrightarrow\s*\{([^{}]*)\}/g,(_,label)=>{
-    return " → ("+label+") ";
+  wrappers.forEach(command=>{
+    const pattern=new RegExp("\\\\"+command+"\\s*\\{([^{}]*)\\}","g");
+    s=s.replace(pattern,"$1");
   });
-  s=s.replace(/\\xrightarrow([A-Za-z]+)/g,(_,label)=>{
-    return " → ("+label+") ";
-  });
+
+  // Convert simple fractions and square roots.
+  // Repeat to support several independent expressions.
+  for(let i=0;i<5;i++){
+    const previous=s;
+    s=s.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
+    s=s.replace(/\\dfrac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
+    s=s.replace(/\\tfrac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
+    s=s.replace(/\\sqrt\s*\{([^{}]*)\}/g,"√($1)");
+    if(s===previous)break;
+  }
+
+  // Convert labelled reaction arrows.
+  s=s.replace(/\\xrightarrow\s*\{([^{}]*)\}/g," → ($1) ");
+  s=s.replace(/\\xleftarrow\s*\{([^{}]*)\}/g," ← ($1) ");
   s=s.replace(/\\xrightarrow/g," → ");
+  s=s.replace(/\\xleftarrow/g," ← ");
 
-  // Convert common mathematical symbols.
+  // Convert common mathematical and scientific symbols.
   const symbols={
     "\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ",
-    "\\Delta":"Δ","\\theta":"θ","\\lambda":"λ","\\mu":"μ",
-    "\\pi":"π","\\sigma":"σ","\\omega":"ω","\\Omega":"Ω",
-    "\\times":"×","\\cdot":"·","\\div":"÷","\\pm":"±",
+    "\\epsilon":"ε","\\varepsilon":"ε","\\zeta":"ζ",
+    "\\eta":"η","\\theta":"θ","\\vartheta":"ϑ",
+    "\\lambda":"λ","\\mu":"μ","\\nu":"ν","\\pi":"π",
+    "\\rho":"ρ","\\sigma":"σ","\\tau":"τ","\\phi":"φ",
+    "\\varphi":"ϕ","\\omega":"ω","\\Omega":"Ω",
+    "\\Delta":"Δ","\\Gamma":"Γ","\\Theta":"Θ",
+    "\\Lambda":"Λ","\\Pi":"Π","\\Sigma":"Σ",
+    "\\Phi":"Φ","\\times":"×","\\cdot":"·",
+    "\\div":"÷","\\pm":"±","\\mp":"∓",
+    "\\ast":"∗","\\star":"⋆","\\circ":"∘",
+    "\\degree":"°","\\%":"%",
     "\\rightarrow":"→","\\longrightarrow":"→",
+    "\\to":"→","\\Rightarrow":"⇒","\\Longrightarrow":"⇒",
     "\\leftarrow":"←","\\longleftarrow":"←",
-    "\\leftrightarrow":"↔","\\leq":"≤","\\geq":"≥",
-    "\\neq":"≠","\\approx":"≈","\\infty":"∞",
-    "\\degree":"°"
+    "\\Leftarrow":"⇐","\\leftrightarrow":"↔",
+    "\\Leftrightarrow":"⇔","\\uparrow":"↑",
+    "\\downarrow":"↓","\\rightleftharpoons":"⇌",
+    "\\leftrightharpoons":"⇋","\\leq":"≤","\\le":"≤",
+    "\\geq":"≥","\\ge":"≥","\\neq":"≠",
+    "\\ne":"≠","\\approx":"≈","\\equiv":"≡",
+    "\\propto":"∝","\\infty":"∞","\\partial":"∂",
+    "\\nabla":"∇","\\sum":"∑","\\prod":"∏",
+    "\\int":"∫","\\sqrt":"√","\\therefore":"∴",
+    "\\because":"∵"
   };
 
-  Object.keys(symbols).forEach(key=>{
-    s=s.split(key).join(symbols[key]);
+  Object.keys(symbols).forEach(command=>{
+    s=s.split(command).join(symbols[command]);
   });
 
-  // Remove remaining layout commands.
-  s=s.replace(/\\left|\\right/g,"");
-  s=s.replace(/\\(?:,|;|!|quad|qquad)\s*/g," ");
+  // Remove LaTeX layout and alignment commands.
+  s=s.replace(/\\(?:left|right)\b/g,"");
+  s=s.replace(/\\(?:displaystyle|textstyle|scriptstyle|limits|nonumber)\b/g,"");
+  s=s.replace(/\\(?:quad|qquad|enspace|thinspace|,|;|!)[ \t]*/g," ");
+  s=s.replace(/\\(?:begin|end)\s*\{(?:aligned|align|equation|gather|array|cases|matrix|pmatrix|bmatrix)\}/g,"");
+  s=s.replace(/\\(?:hline|newline|cr)\b/g," ");
+  s=s.replace(/&(?=\s*(?:=|<|>|\\))/g," ");
 
-  // Subscript and superscript character maps.
+  // Convert grouped subscripts and superscripts.
   const subscriptMap={
-    "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅",
-    "6":"₆","7":"₇","8":"₈","9":"₉","+":"₊","-":"₋",
-    "=":"₌","(":"₍",")":"₎","a":"ₐ","e":"ₑ","h":"ₕ",
-    "i":"ᵢ","j":"ⱼ","k":"ₖ","l":"ₗ","m":"ₘ","n":"ₙ",
-    "o":"ₒ","p":"ₚ","r":"ᵣ","s":"ₛ","t":"ₜ","u":"ᵤ",
+    "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄",
+    "5":"₅","6":"₆","7":"₇","8":"₈","9":"₉",
+    "+":"₊","-":"₋","=":"₌","(":"₍",")":"₎",
+    "a":"ₐ","e":"ₑ","h":"ₕ","i":"ᵢ","j":"ⱼ",
+    "k":"ₖ","l":"ₗ","m":"ₘ","n":"ₙ","o":"ₒ",
+    "p":"ₚ","r":"ᵣ","s":"ₛ","t":"ₜ","u":"ᵤ",
     "v":"ᵥ","x":"ₓ"
   };
 
   const superscriptMap={
-    "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵",
-    "6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻",
-    "=":"⁼","(":"⁽",")":"⁾","n":"ⁿ","i":"ⁱ"
+    "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴",
+    "5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
+    "+":"⁺","-":"⁻","=":"⁼","(":"⁽",")":"⁾",
+    "a":"ᵃ","b":"ᵇ","c":"ᶜ","d":"ᵈ","e":"ᵉ",
+    "f":"ᶠ","g":"ᵍ","h":"ʰ","i":"ⁱ","j":"ʲ",
+    "k":"ᵏ","l":"ˡ","m":"ᵐ","n":"ⁿ","o":"ᵒ",
+    "p":"ᵖ","r":"ʳ","s":"ˢ","t":"ᵗ","u":"ᵘ",
+    "v":"ᵛ","w":"ʷ","x":"ˣ","y":"ʸ","z":"ᶻ"
   };
 
   function convertCharacters(value,map){
     return Array.from(value).map(ch=>map[ch]||ch).join("");
   }
 
-  // Convert grouped subscripts and superscripts first.
-  s=s.replace(/_\{([^{}]+)\}/g,(_,value)=>{
-    return convertCharacters(value,subscriptMap);
+  s=s.replace(/_\{([^{}]+)\}/g,(_,part)=>{
+    return convertCharacters(part,subscriptMap);
   });
 
-  s=s.replace(/\^\{([^{}]+)\}/g,(_,value)=>{
-    return convertCharacters(value,superscriptMap);
+  s=s.replace(/\^\{([^{}]+)\}/g,(_,part)=>{
+    return convertCharacters(part,superscriptMap);
   });
 
-  // Convert simple numeric subscripts and superscripts.
-  s=s.replace(/_([0-9]+)/g,(_,value)=>{
-    return convertCharacters(value,subscriptMap);
+  // Convert unbraced numeric powers and subscripts.
+  s=s.replace(/_([0-9]+)/g,(_,part)=>{
+    return convertCharacters(part,subscriptMap);
   });
 
-  s=s.replace(/\^([0-9]+)/g,(_,value)=>{
-    return convertCharacters(value,superscriptMap);
+  s=s.replace(/\^([0-9]+)/g,(_,part)=>{
+    return convertCharacters(part,superscriptMap);
   });
 
-  // Remove unsupported LaTeX environment and delimiter commands.
-  s=s.replace(/\\(?:begin|end)\{[^{}]*\}/g,"");
-  s=s.replace(/\\(?:displaystyle|textstyle|scriptstyle)/g,"");
+  // Convert single-letter unbraced powers and subscripts.
+  s=s.replace(/_([A-Za-z])/g,(_,part)=>{
+    return convertCharacters(part,subscriptMap);
+  });
+
+  s=s.replace(/\^([A-Za-z])/g,(_,part)=>{
+    return convertCharacters(part,superscriptMap);
+  });
+
+  // Remove remaining LaTeX delimiter and escaped-brace markers.
   s=s.replace(/\\[()[\]]/g,"");
+  s=s.replace(/\\([{}])/g,"$1");
 
-  // Remove leftover underbrace/brace markers.
-  // Remove unsupported LaTeX commands.
-s=s.replace(/\\(?:underbrace|overbrace|boxed|displaystyle|textstyle)\b/g,"");
+  // Remove unknown LaTeX command names but retain following content.
+  s=s.replace(/\\([A-Za-z]+)/g,"$1");
 
-// Remove leftover LaTeX delimiters.
-s=s.replace(/\\[()[\]]/g,"");
-s=s.replace(/[{}$]/g,"");
+  // Remove leftover alignment markers and normalize spaces.
+  s=s.replace(/\\\\/g," ");
+  s=s.replace(/[ \t]{2,}/g," ");
 
   return s;
 }
@@ -905,34 +996,25 @@ s=s.replace(/[{}$]/g,"");
 
 function formatText(value){
   let raw=String(value??"").replace(/\r\n?/g,"\n");
-  raw=raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi," ");
-raw=raw.replace(/^[ \t]*\\[ \t]*$/gm,"");
-raw=raw.replace(/\\[ \t]*(?=\n|$)/g,"");
-raw=raw.replace(/^[ \t]*[-*+][ \t]*\\?[ \t]*$/gm,"");
-raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
 
-  // Clean unwanted spaces and HTML entities
+  // Normalize common unwanted spacing entities.
   raw=raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi," ");
 
-  // Remove unwanted trailing backslashes
-  raw=raw.replace(/^[ \t]*\\[ \t]*$/gm,"");
-  raw=raw.replace(/\\[ \t]*(?=\n|$)/g,"");
-  raw=raw.replace(/\\([*_#|])/g,"$1");
-
-  // Remove empty numbered list items
-  raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
-
-  // Normalize horizontal separators and excessive blank lines
-  raw=raw.replace(/^[ \t]*---+[ \t]*$/gm,"---");
-  raw=raw.replace(/\n[ \t]*\n[ \t]*\n+/g,"\n\n");
-
+  // Preserve code blocks before any mathematical or Markdown processing.
   const codeBlocks=[];
   raw=raw.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,(_,lang,code)=>{
     const token="VAMNEXCODE"+codeBlocks.length+"END";
-    codeBlocks.push("<pre><code>"+esc(code.replace(/^\n|\n$/g,""))+"</code></pre>");
+    const safeLang=/^[a-zA-Z0-9_-]+$/.test(lang)?lang:"";
+    const className=safeLang?' class="language-'+safeLang+'"':"";
+    codeBlocks.push(
+      "<pre><code"+className+">"+
+      esc(code.replace(/^\n|\n$/g,""))+
+      "</code></pre>"
+    );
     return token;
   });
 
+  // Preserve inline code as literal text.
   const inlineCodes=[];
   raw=raw.replace(/`([^`\n]+)`/g,(_,code)=>{
     const token="VAMNEXINLINE"+inlineCodes.length+"END";
@@ -940,10 +1022,28 @@ raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
     return token;
   });
 
+  // Remove only standalone formatting-artifact lines.
+  raw=raw.replace(/^[ \t]*\\[ \t]*$/gm,"");
+  raw=raw.replace(/^[ \t]*[-*+][ \t]*\\?[ \t]*$/gm,"");
+  raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
+
+  // Remove unwanted escaping before common Markdown markers.
+  raw=raw.replace(/\\([*_#|])/g,"$1");
+
+  // Normalize separators and excessive blank lines.
+  raw=raw.replace(/^[ \t]*---+[ \t]*$/gm,"---");
+  raw=raw.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g,"\n\n");
+  raw=raw.trim();
+
+  // Format mathematical expressions without touching protected code.
   raw=formatMathText(raw);
+
+  // Escape all ordinary text before creating HTML elements.
   let s=esc(raw);
 
-  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,(_,label,url)=>{
+  // Convert safe Markdown links.
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi,(match,label,url)=>{
+    if(!/^https?:\/\//i.test(url))return label;
     return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+"</a>";
   });
 
@@ -951,28 +1051,43 @@ raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
   const output=[];
 
   function splitTableRow(line){
-    return line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(cell=>cell.trim());
+    return line.trim()
+      .replace(/^\|/,"")
+      .replace(/\|$/,"")
+      .split("|")
+      .map(cell=>cell.trim());
   }
+
   function isTableSeparator(line){
     const cells=splitTableRow(line);
     return cells.length>=2&&cells.every(cell=>/^:?-{3,}:?$/.test(cell));
   }
 
+  // Convert Markdown tables.
   for(let i=0;i<lines.length;i++){
     if(lines[i].includes("|")&&i+1<lines.length&&isTableSeparator(lines[i+1])){
       const headers=splitTableRow(lines[i]);
       let table='<div class="vamnex-table-wrap"><table><thead><tr>';
-      headers.forEach(header=>table+="<th>"+header+"</th>");
+
+      headers.forEach(header=>{
+        table+="<th>"+header+"</th>";
+      });
+
       table+="</tr></thead><tbody>";
       i+=2;
 
       while(i<lines.length&&lines[i].trim()!==""&&lines[i].includes("|")){
         const cells=splitTableRow(lines[i]);
         table+="<tr>";
-        headers.forEach((header,index)=>{table+="<td>"+(cells[index]||"")+"</td>";});
+
+        headers.forEach((header,index)=>{
+          table+="<td>"+(cells[index]||"")+"</td>";
+        });
+
         table+="</tr>";
         i++;
       }
+
       table+="</tbody></table></div>";
       output.push(table);
       i--;
@@ -983,19 +1098,22 @@ raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
 
   s=output.join("\n");
 
-  s=s.replace(/^###### (.+)$/gm,"<h6>$1</h6>");
-  s=s.replace(/^##### (.+)$/gm,"<h5>$1</h5>");
-  s=s.replace(/^#### (.+)$/gm,"<h4>$1</h4>");
-  s=s.replace(/^### (.+)$/gm,"<h3>$1</h3>");
-  s=s.replace(/^## (.+)$/gm,"<h2>$1</h2>");
-  s=s.replace(/^# (.+)$/gm,"<h1>$1</h1>");
+  // Convert Markdown headings.
+  s=s.replace(/^######[ \t]+(.+)$/gm,"<h6>$1</h6>");
+  s=s.replace(/^#####[ \t]+(.+)$/gm,"<h5>$1</h5>");
+  s=s.replace(/^####[ \t]+(.+)$/gm,"<h4>$1</h4>");
+  s=s.replace(/^###[ \t]+(.+)$/gm,"<h3>$1</h3>");
+  s=s.replace(/^##[ \t]+(.+)$/gm,"<h2>$1</h2>");
+  s=s.replace(/^#[ \t]+(.+)$/gm,"<h1>$1</h1>");
 
+  // Convert bold, italic and horizontal rules.
   s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
   s=s.replace(/__(.+?)__/g,"<strong>$1</strong>");
-  s=s.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g,"<em>$1</em>");
-  s=s.replace(/_([^_\n]+)_/g,"<em>$1</em>");
-  s=s.replace(/^\s*---+\s*$/gm,"<hr>");
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+  s=s.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");
+  s=s.replace(/^[ \t]*---+[ \t]*$/gm,"<hr>");
 
+  // Convert ordered and unordered lists.
   const listLines=s.split("\n");
   const formattedLines=[];
   let listType=null;
@@ -1008,16 +1126,18 @@ raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
   }
 
   listLines.forEach(line=>{
-    const unordered=line.match(/^\s*[-*+] (.+)$/);
-    const ordered=line.match(/^\s*\d+[.)] (.+)$/);
+    const unordered=line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered=line.match(/^\s*\d+[.)]\s+(.+)$/);
 
     if(unordered||ordered){
       const newType=ordered?"ol":"ul";
+
       if(listType!==newType){
         closeList();
         formattedLines.push(newType==="ol"?"<ol>":"<ul>");
         listType=newType;
       }
+
       formattedLines.push("<li>"+(unordered?unordered[1]:ordered[1])+"</li>");
     }else{
       closeList();
@@ -1028,18 +1148,27 @@ raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
   closeList();
   s=formattedLines.join("\n");
 
-s=s.replace(/(<\/li>)\n+(<li>)/g,"$1$2");
-s=s.replace(/(<\/ol>|<\/ul>)\n+(<br>|<h[1-6]>)/g,"$1$2");
-s=s.replace(/(<\/ol>|<\/ul>)\n+/g,"$1");
-s=s.replace(/\n{3,}/g,"\n\n");
-s=s.replace(/\n{2}/g,"<br><br>");
-s=s.replace(/\n/g,"<br>");
+  // Keep list items together and avoid unnecessary breaks around lists.
+  s=s.replace(/(<\/li>)\n+(<li>)/g,"$1$2");
+  s=s.replace(/(<\/ol>|<\/ul>)\n+(<br>|<h[1-6]>)/g,"$1$2");
+  s=s.replace(/(<\/ol>|<\/ul>)\n+/g,"$1");
+  s=s.replace(/(<\/div>)\n+/g,"$1");
+  s=s.replace(/\n{3,}/g,"\n\n");
+  s=s.replace(/\n{2}/g,"<br><br>");
+  s=s.replace(/\n/g,"<br>");
 
-  s=s.replace(/VAMNEXINLINE(\d+)END/g,(_,index)=>inlineCodes[Number(index)]||"");
-  s=s.replace(/VAMNEXCODE(\d+)END/g,(_,index)=>codeBlocks[Number(index)]||"");
+  // Restore protected inline and fenced code.
+  s=s.replace(/VAMNEXINLINE(\d+)END/g,(_,index)=>{
+    return inlineCodes[Number(index)]||"";
+  });
+
+  s=s.replace(/VAMNEXCODE(\d+)END/g,(_,index)=>{
+    return codeBlocks[Number(index)]||"";
+  });
 
   return s;
 }
+
 
 function welcome(){
   return `<div class="welcome">
