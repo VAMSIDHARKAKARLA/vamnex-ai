@@ -1706,7 +1706,6 @@ function parseStreamEvent(eventText){
   try{return JSON.parse(raw);}catch{return null;}
 }
 
-
 async function readGroqCompatibleStream(response,onText){
   if(!response.body){
     throw new Error("Streaming is not supported by this browser.");
@@ -1717,61 +1716,58 @@ async function readGroqCompatibleStream(response,onText){
 
   let buffer="";
   let fullReply="";
-  let streamFinished=false;
 
   function handleEvent(eventText){
-    const dataLines=eventText
-      .split(/\r?\n/)
-      .filter(line=>line.startsWith("data:"));
+    const chunk=parseStreamEvent(eventText);
 
-    for(const line of dataLines){
-      const raw=line.slice(5).trim();
+    if(!chunk)return;
 
-      if(!raw)continue;
+    if(chunk.error){
+      const message=typeof chunk.error==="string"
+        ?chunk.error
+        :(chunk.error.message||JSON.stringify(chunk.error));
 
-      if(raw==="[DONE]"){
-        streamFinished=true;
-        continue;
-      }
+      throw new Error(message);
+    }
 
-      let chunk;
+    // Support the response format sent by your Cloudflare Worker.
+    const parts=chunk?.candidates?.[0]?.content?.parts||[];
 
-      try{
-        chunk=JSON.parse(raw);
-      }catch{
-        continue;
-      }
-
-      if(chunk.error){
-        const message=typeof chunk.error==="string"
-          ?chunk.error
-          :(chunk.error.message||JSON.stringify(chunk.error));
-
-        throw new Error(message);
-      }
-
-      const choice=chunk.choices?.[0];
-      const content=choice?.delta?.content;
-
-      if(typeof content==="string"&&content.length){
-        fullReply+=content;
+    for(const part of parts){
+      if(typeof part.text==="string"&&part.text.length){
+        fullReply+=part.text;
         onText(fullReply);
-      }else if(Array.isArray(content)){
-        for(const part of content){
-          if(typeof part?.text==="string"){
-            fullReply+=part.text;
-          }
+      }
+    }
+
+    // Also support native Groq/OpenAI-compatible responses.
+    const content=chunk?.choices?.[0]?.delta?.content;
+
+    if(typeof content==="string"&&content.length){
+      fullReply+=content;
+      onText(fullReply);
+    }else if(Array.isArray(content)){
+      for(const part of content){
+        if(typeof part?.text==="string"){
+          fullReply+=part.text;
         }
-        onText(fullReply);
       }
+      onText(fullReply);
+    }
 
-      if(choice?.finish_reason==="content_filter"){
-        throw new Error("The response was stopped by the AI content filter.");
-      }
+    const finish=chunk?.candidates?.[0]?.finishReason;
+    const openAIFinish=chunk?.choices?.[0]?.finish_reason;
+
+    if(finish==="SAFETY"||finish==="RECITATION"){
+      throw new Error("The response was stopped by the AI safety filter.");
+    }
+
+    if(openAIFinish==="content_filter"){
+      throw new Error("The response was stopped by the AI content filter.");
     }
   }
 
-  while(!streamFinished){
+  while(true){
     const {value,done}=await reader.read();
 
     if(done)break;
@@ -1794,6 +1790,7 @@ async function readGroqCompatibleStream(response,onText){
 
   return fullReply;
 }
+
 
 async function sendMessage(text){
   text=(text||"").trim();
