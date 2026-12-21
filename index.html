@@ -1871,7 +1871,7 @@ async function sendMessage(text){
       if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
 
     }else{
-      const response=await fetch(workerEndpoint("chat"),{
+      const response=await fetch(workerEndpoint("chat-stream"),{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(body),
