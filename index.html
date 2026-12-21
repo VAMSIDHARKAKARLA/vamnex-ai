@@ -127,28 +127,235 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-size:12px;font-weight:750;
 }
 .message>div:not(.msg-avatar){flex:0 1 auto;width:max-content;max-width:calc(100% - 43px);min-width:0}
+
+/* =====================================
+   VAMNEX AI — PROFESSIONAL RESPONSE UI
+===================================== */
+
 .bubble{
-  display:block;width:100%;max-width:100%;min-width:0;padding:12px 15px;
-  border:1px solid var(--border);border-radius:15px;background:var(--panel);
-  font-size:14px;line-height:1.72;white-space:pre-wrap;overflow-wrap:anywhere;
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--panel);
+  font-size:14px;
+  line-height:1.75;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  color:var(--text);
 }
-.message.user .bubble{background:var(--user);border-color:rgba(120,165,220,.15)}
+
+/* User messages */
+.message.user .bubble{
+  background:var(--user);
+  border-color:rgba(120,165,220,.15);
+}
+
+/* Paragraphs */
+.bubble p{
+  margin:0 0 13px;
+  line-height:1.75;
+}
+
+.bubble p:last-child{
+  margin-bottom:0;
+}
+
+/* Headings */
+.bubble h1,
+.bubble h2,
+.bubble h3,
+.bubble h4,
+.bubble h5,
+.bubble h6{
+  font-weight:750;
+  line-height:1.4;
+  margin:20px 0 10px;
+  color:var(--text);
+}
+
+.bubble h1{font-size:1.4em}
+.bubble h2{font-size:1.3em}
+.bubble h3{font-size:1.18em}
+.bubble h4{font-size:1.1em}
+.bubble h5{font-size:1.05em}
+.bubble h6{font-size:1em}
+
+.bubble h1:first-child,
+.bubble h2:first-child,
+.bubble h3:first-child{
+  margin-top:0;
+}
+
+/* Bold and italic */
+.bubble strong,
+.bubble b{
+  font-weight:750;
+  color:inherit;
+}
+
+.bubble em{
+  font-style:italic;
+}
+
+/* Lists */
+.bubble ul,
+.bubble ol{
+  padding-left:25px;
+  margin:10px 0 15px;
+}
+
+.bubble li{
+  padding-left:3px;
+  margin:6px 0;
+  line-height:1.7;
+}
+
+.bubble li > p{
+  margin:4px 0;
+}
+
+.bubble li::marker{
+  color:var(--accent);
+}
+
+/* Links */
+.bubble a{
+  color:var(--accent);
+  text-decoration:underline;
+  overflow-wrap:anywhere;
+}
+
+/* Horizontal separators */
+.bubble hr{
+  border:0;
+  border-top:1px solid var(--border);
+  margin:18px 0;
+}
+
+/* Blockquotes */
+.bubble blockquote{
+  margin:14px 0;
+  padding:10px 14px;
+  border-left:3px solid var(--accent);
+  background:var(--panel2);
+  border-radius:5px;
+}
+
+.bubble blockquote p:last-child{
+  margin-bottom:0;
+}
+
+/* Code blocks */
 .bubble pre{
-  overflow-x:auto;padding:12px;background:#070c15;color:#dceaff;border-radius:9px;
-  white-space:pre;max-width:100%;
+  overflow-x:auto;
+  padding:14px;
+  margin:13px 0;
+  background:#070c15;
+  color:#dceaff;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;
+  white-space:pre;
+  max-width:100%;
+  font-size:13px;
+  line-height:1.65;
+  tab-size:2;
 }
-.bubble code{font-family:ui-monospace,monospace}
-.bubble h1,.bubble h2,.bubble h3,.bubble h4{line-height:1.35;margin:17px 0 8px}
-.bubble h1{font-size:1.35em}.bubble h2{font-size:1.25em}
-.bubble h3{font-size:1.15em}.bubble h4{font-size:1.05em}
-.bubble ul,.bubble ol{padding-left:23px;margin:8px 0}
-.bubble li{margin:4px 0}
-.bubble a{color:var(--accent);text-decoration:underline;overflow-wrap:anywhere}
-.bubble hr{border:0;border-top:1px solid var(--border);margin:14px 0}
-.vamnex-table-wrap{max-width:100%;overflow-x:auto;margin:12px 0}
-.bubble table{border-collapse:collapse;width:100%;font-size:13px;min-width:300px}
-.bubble th,.bubble td{border:1px solid var(--border);padding:8px;text-align:left}
-.bubble th{background:var(--panel2)}
+
+.bubble pre code{
+  padding:0;
+  background:transparent;
+  color:inherit;
+  border:0;
+  white-space:pre;
+}
+
+.bubble code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.9em;
+  padding:2px 5px;
+  border-radius:5px;
+  background:var(--panel2);
+  overflow-wrap:anywhere;
+}
+
+/* Tables */
+.vamnex-table-wrap{
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  margin:14px 0;
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+
+.bubble table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:300px;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.bubble th,
+.bubble td{
+  border:1px solid var(--border);
+  padding:10px 12px;
+  text-align:left;
+  vertical-align:top;
+}
+
+.bubble th{
+  background:var(--panel2);
+  font-weight:750;
+}
+
+/* Mathematical equations */
+.bubble mjx-container{
+  max-width:100%;
+}
+
+.bubble mjx-container[display="true"]{
+  display:block;
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  margin:16px 0 !important;
+  padding:5px 0;
+}
+
+/* Images inside responses */
+.bubble img{
+  max-width:100%;
+  height:auto;
+  border-radius:9px;
+}
+
+/* Small screens */
+@media(max-width:600px){
+  .bubble{
+    padding:12px 13px;
+    font-size:13.5px;
+  }
+
+  .bubble table{
+    font-size:12px;
+  }
+
+  .bubble th,
+  .bubble td{
+    padding:8px;
+  }
+
+  .bubble pre{
+    font-size:12px;
+  }
+}
+
 
 .msg-actions{
   display:flex;
@@ -536,6 +743,40 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 </style>
+  <!-- Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- HTML security -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+<!-- Mathematical notation configuration -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [
+      ['\\(', '\\)'],
+      ['$', '$']
+    ],
+    displayMath: [
+      ['\\[', '\\]'],
+      ['$$', '$$']
+    ],
+    processEscapes: true,
+    packages: {
+      '[+]': ['ams']
+    }
+  },
+  options: {
+    skipHtml: true
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<!-- MathJax engine -->
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 
 <body>
@@ -997,325 +1238,153 @@ function esc(value){
 }
 
 
+
 function formatMathText(value){
-  let s=String(value??"");
-
-  // Convert common LaTeX math delimiters without removing ordinary dollar signs.
-  s=s.replace(/\\\[([\s\S]*?)\\\]/g,"$1");
-  s=s.replace(/\\\(([\s\S]*?)\\\)/g,"$1");
-  s=s.replace(/\$\$([\s\S]*?)\$\$/g,"$1");
-  s=s.replace(/\$([^$\n]+)\$/g,"$1");
-
-  // Convert common text and font wrappers while preserving their contents.
-  const wrappers=[
-    "text","textrm","textnormal","mathrm","mathbf",
-    "mathit","mathsf","mathtt","operatorname","ce"
-  ];
-
-  wrappers.forEach(command=>{
-    const pattern=new RegExp("\\\\"+command+"\\s*\\{([^{}]*)\\}","g");
-    s=s.replace(pattern,"$1");
-  });
-
-  // Convert simple fractions and square roots.
-  // Repeat to support several independent expressions.
-  for(let i=0;i<5;i++){
-    const previous=s;
-    s=s.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
-    s=s.replace(/\\dfrac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
-    s=s.replace(/\\tfrac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
-    s=s.replace(/\\sqrt\s*\{([^{}]*)\}/g,"√($1)");
-    if(s===previous)break;
-  }
-
-  // Convert labelled reaction arrows.
-  s=s.replace(/\\xrightarrow\s*\{([^{}]*)\}/g," → ($1) ");
-  s=s.replace(/\\xleftarrow\s*\{([^{}]*)\}/g," ← ($1) ");
-  s=s.replace(/\\xrightarrow/g," → ");
-  s=s.replace(/\\xleftarrow/g," ← ");
-
-  // Convert common mathematical and scientific symbols.
-  const symbols={
-    "\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ",
-    "\\epsilon":"ε","\\varepsilon":"ε","\\zeta":"ζ",
-    "\\eta":"η","\\theta":"θ","\\vartheta":"ϑ",
-    "\\lambda":"λ","\\mu":"μ","\\nu":"ν","\\pi":"π",
-    "\\rho":"ρ","\\sigma":"σ","\\tau":"τ","\\phi":"φ",
-    "\\varphi":"ϕ","\\omega":"ω","\\Omega":"Ω",
-    "\\Delta":"Δ","\\Gamma":"Γ","\\Theta":"Θ",
-    "\\Lambda":"Λ","\\Pi":"Π","\\Sigma":"Σ",
-    "\\Phi":"Φ","\\times":"×","\\cdot":"·",
-    "\\div":"÷","\\pm":"±","\\mp":"∓",
-    "\\ast":"∗","\\star":"⋆","\\circ":"∘",
-    "\\degree":"°","\\%":"%",
-    "\\rightarrow":"→","\\longrightarrow":"→",
-    "\\to":"→","\\Rightarrow":"⇒","\\Longrightarrow":"⇒",
-    "\\leftarrow":"←","\\longleftarrow":"←",
-    "\\Leftarrow":"⇐","\\leftrightarrow":"↔",
-    "\\Leftrightarrow":"⇔","\\uparrow":"↑",
-    "\\downarrow":"↓","\\rightleftharpoons":"⇌",
-    "\\leftrightharpoons":"⇋","\\leq":"≤","\\le":"≤",
-    "\\geq":"≥","\\ge":"≥","\\neq":"≠",
-    "\\ne":"≠","\\approx":"≈","\\equiv":"≡",
-    "\\propto":"∝","\\infty":"∞","\\partial":"∂",
-    "\\nabla":"∇","\\sum":"∑","\\prod":"∏",
-    "\\int":"∫","\\sqrt":"√","\\therefore":"∴",
-    "\\because":"∵"
-  };
-
-  Object.keys(symbols).forEach(command=>{
-    s=s.split(command).join(symbols[command]);
-  });
-
-  // Remove LaTeX layout and alignment commands.
-  s=s.replace(/\\(?:left|right)\b/g,"");
-  s=s.replace(/\\(?:displaystyle|textstyle|scriptstyle|limits|nonumber)\b/g,"");
-  s=s.replace(/\\(?:quad|qquad|enspace|thinspace|,|;|!)[ \t]*/g," ");
-  s=s.replace(/\\(?:begin|end)\s*\{(?:aligned|align|equation|gather|array|cases|matrix|pmatrix|bmatrix)\}/g,"");
-  s=s.replace(/\\(?:hline|newline|cr)\b/g," ");
-  s=s.replace(/&(?=\s*(?:=|<|>|\\))/g," ");
-
-  // Convert grouped subscripts and superscripts.
-  const subscriptMap={
-    "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄",
-    "5":"₅","6":"₆","7":"₇","8":"₈","9":"₉",
-    "+":"₊","-":"₋","=":"₌","(":"₍",")":"₎",
-    "a":"ₐ","e":"ₑ","h":"ₕ","i":"ᵢ","j":"ⱼ",
-    "k":"ₖ","l":"ₗ","m":"ₘ","n":"ₙ","o":"ₒ",
-    "p":"ₚ","r":"ᵣ","s":"ₛ","t":"ₜ","u":"ᵤ",
-    "v":"ᵥ","x":"ₓ"
-  };
-
-  const superscriptMap={
-    "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴",
-    "5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
-    "+":"⁺","-":"⁻","=":"⁼","(":"⁽",")":"⁾",
-    "a":"ᵃ","b":"ᵇ","c":"ᶜ","d":"ᵈ","e":"ᵉ",
-    "f":"ᶠ","g":"ᵍ","h":"ʰ","i":"ⁱ","j":"ʲ",
-    "k":"ᵏ","l":"ˡ","m":"ᵐ","n":"ⁿ","o":"ᵒ",
-    "p":"ᵖ","r":"ʳ","s":"ˢ","t":"ᵗ","u":"ᵘ",
-    "v":"ᵛ","w":"ʷ","x":"ˣ","y":"ʸ","z":"ᶻ"
-  };
-
-  function convertCharacters(value,map){
-    return Array.from(value).map(ch=>map[ch]||ch).join("");
-  }
-
-  s=s.replace(/_\{([^{}]+)\}/g,(_,part)=>{
-    return convertCharacters(part,subscriptMap);
-  });
-
-  s=s.replace(/\^\{([^{}]+)\}/g,(_,part)=>{
-    return convertCharacters(part,superscriptMap);
-  });
-
-  // Convert unbraced numeric powers and subscripts.
-  s=s.replace(/_([0-9]+)/g,(_,part)=>{
-    return convertCharacters(part,subscriptMap);
-  });
-
-  s=s.replace(/\^([0-9]+)/g,(_,part)=>{
-    return convertCharacters(part,superscriptMap);
-  });
-
-  // Convert single-letter unbraced powers and subscripts.
-  s=s.replace(/_([A-Za-z])/g,(_,part)=>{
-    return convertCharacters(part,subscriptMap);
-  });
-
-  s=s.replace(/\^([A-Za-z])/g,(_,part)=>{
-    return convertCharacters(part,superscriptMap);
-  });
-
-  // Remove remaining LaTeX delimiter and escaped-brace markers.
-  s=s.replace(/\\[()[\]]/g,"");
-  s=s.replace(/\\([{}])/g,"$1");
-
-  // Remove unknown LaTeX command names but retain following content.
-  s=s.replace(/\\([A-Za-z]+)/g,"$1");
-
-  // Remove leftover alignment markers and normalize spaces.
-  s=s.replace(/\\\\/g," ");
-  s=s.replace(/[ \t]{2,}/g," ");
-
-  return s;
+  // Never convert or remove LaTeX commands.
+  // MathJax will handle mathematical rendering.
+  return String(value ?? "");
 }
 
 
 function formatText(value){
-  let raw=String(value??"").replace(/\r\n?/g,"\n");
+  let raw = String(value ?? "").replace(/\r\n?/g, "\n");
 
-  // Normalize common unwanted spacing entities.
-  raw=raw.replace(/&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi," ");
+  // Clean unwanted spacing entities.
+  raw = raw.replace(
+    /&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi,
+    " "
+  );
 
-  // Preserve code blocks before any mathematical or Markdown processing.
-  const codeBlocks=[];
-  raw=raw.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,(_,lang,code)=>{
-    const token="VAMNEXCODE"+codeBlocks.length+"END";
-    const safeLang=/^[a-zA-Z0-9_-]+$/.test(lang)?lang:"";
-    const className=safeLang?' class="language-'+safeLang+'"':"";
-    codeBlocks.push(
-      "<pre><code"+className+">"+
-      esc(code.replace(/^\n|\n$/g,""))+
-      "</code></pre>"
+  // Remove repeated unwanted SVG artifacts at the end.
+  raw = raw.replace(/(?:\s*svg){3,}\s*$/i, "");
+
+  // Protect mathematical expressions before Markdown parsing.
+  const mathExpressions = [];
+
+  function protectMath(match){
+    const token = "VAMNEXMATH" + mathExpressions.length + "TOKEN";
+    mathExpressions.push(match);
+    return token;
+  }
+
+  // Display mathematics.
+  raw = raw.replace(
+    /\\\[([\s\S]*?)\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases)\}[\s\S]*?\\end\{\1\}|\$\$([\s\S]*?)\$\$/g,
+    protectMath
+  );
+
+  // Inline mathematics.
+  raw = raw.replace(
+    /\\\(([\s\S]*?)\\\)|\$([^$\n]+)\$/g,
+    protectMath
+  );
+
+  // Remove empty formatting artifact lines.
+  raw = raw.replace(/^[ \t]*\\[ \t]*$/gm, "");
+  raw = raw.replace(/^[ \t]*[-*+][ \t]*\\?[ \t]*$/gm, "");
+  raw = raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm, "");
+
+  // Clean unnecessary escaped Markdown characters.
+  raw = raw.replace(/\\([*_#|])/g, "$1");
+
+  // Normalize excessive blank lines.
+  raw = raw.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, "\n\n");
+  raw = raw.trim();
+
+  // Protect code placeholders from Markdown processing.
+  const codeBlocks = [];
+
+  raw = raw.replace(
+    /```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,
+    (_, lang, code) => {
+      const token = "VAMNEXCODE" + codeBlocks.length + "TOKEN";
+      const safeLang = /^[a-zA-Z0-9_-]+$/.test(lang) ? lang : "";
+      const className = safeLang
+        ? ' class="language-' + safeLang + '"'
+        : "";
+
+      codeBlocks.push(
+        "<pre><code" + className + ">" +
+        esc(code.replace(/^\n|\n$/g, "")) +
+        "</code></pre>"
+      );
+
+      return token;
+    }
+  );
+
+  const inlineCodes = [];
+
+  raw = raw.replace(/`([^`\n]+)`/g, (_, code) => {
+    const token = "VAMNEXINLINE" + inlineCodes.length + "TOKEN";
+    inlineCodes.push("<code>" + esc(code) + "</code>");
+    return token;
+  });
+
+  // Use the Markdown library.
+  if (
+    typeof marked === "undefined" ||
+    typeof DOMPurify === "undefined"
+  ) {
+    let fallback = esc(raw).replace(/\n/g, "<br>");
+
+    mathExpressions.forEach((math, index) => {
+      fallback = fallback.replace(
+        "VAMNEXMATH" + index + "TOKEN",
+        esc(math)
+      );
+    });
+
+    return fallback;
+  }
+
+  marked.setOptions({
+    gfm: true,
+    breaks: false,
+    pedantic: false
+  });
+
+  // Convert Markdown into HTML.
+  let html = marked.parse(raw);
+
+  // Sanitize HTML before displaying it.
+  html = DOMPurify.sanitize(html, {
+    USE_PROFILES: {
+      html: true
+    },
+    ADD_ATTR: [
+      "target",
+      "rel",
+      "class"
+    ]
+  });
+
+  // Restore mathematical expressions after Markdown parsing.
+  mathExpressions.forEach((math, index) => {
+    html = html.replace(
+      "VAMNEXMATH" + index + "TOKEN",
+      esc(math)
     );
-    return token;
   });
 
-  // Preserve inline code as literal text.
-  const inlineCodes=[];
-  raw=raw.replace(/`([^`\n]+)`/g,(_,code)=>{
-    const token="VAMNEXINLINE"+inlineCodes.length+"END";
-    inlineCodes.push("<code>"+esc(code)+"</code>");
-    return token;
+  // Restore protected code blocks.
+  inlineCodes.forEach((code, index) => {
+    html = html.replace(
+      "VAMNEXINLINE" + index + "TOKEN",
+      code
+    );
   });
 
-  // Remove only standalone formatting-artifact lines.
-  raw=raw.replace(/^[ \t]*\\[ \t]*$/gm,"");
-  raw=raw.replace(/^[ \t]*[-*+][ \t]*\\?[ \t]*$/gm,"");
-  raw=raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm,"");
-
-  // Remove unwanted escaping before common Markdown markers.
-  raw=raw.replace(/\\([*_#|])/g,"$1");
-
-  // Normalize separators and excessive blank lines.
-  raw=raw.replace(/^[ \t]*---+[ \t]*$/gm,"---");
-  raw=raw.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g,"\n\n");
-  raw=raw.trim();
-
-  // Format mathematical expressions without touching protected code.
-  raw=formatMathText(raw);
-
-  // Escape all ordinary text before creating HTML elements.
-  let s=esc(raw);
-
-  // Convert safe Markdown links.
-  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi,(match,label,url)=>{
-    if(!/^https?:\/\//i.test(url))return label;
-    return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+"</a>";
+  codeBlocks.forEach((code, index) => {
+    html = html.replace(
+      "VAMNEXCODE" + index + "TOKEN",
+      code
+    );
   });
 
-  const lines=s.split("\n");
-  const output=[];
-
-  function splitTableRow(line){
-    return line.trim()
-      .replace(/^\|/,"")
-      .replace(/\|$/,"")
-      .split("|")
-      .map(cell=>cell.trim());
-  }
-
-  function isTableSeparator(line){
-    const cells=splitTableRow(line);
-    return cells.length>=2&&cells.every(cell=>/^:?-{3,}:?$/.test(cell));
-  }
-
-  // Convert Markdown tables.
-  for(let i=0;i<lines.length;i++){
-    if(lines[i].includes("|")&&i+1<lines.length&&isTableSeparator(lines[i+1])){
-      const headers=splitTableRow(lines[i]);
-      let table='<div class="vamnex-table-wrap"><table><thead><tr>';
-
-      headers.forEach(header=>{
-        table+="<th>"+header+"</th>";
-      });
-
-      table+="</tr></thead><tbody>";
-      i+=2;
-
-      while(i<lines.length&&lines[i].trim()!==""&&lines[i].includes("|")){
-        const cells=splitTableRow(lines[i]);
-        table+="<tr>";
-
-        headers.forEach((header,index)=>{
-          table+="<td>"+(cells[index]||"")+"</td>";
-        });
-
-        table+="</tr>";
-        i++;
-      }
-
-      table+="</tbody></table></div>";
-      output.push(table);
-      i--;
-    }else{
-      output.push(lines[i]);
-    }
-  }
-
-  s=output.join("\n");
-
-  // Convert Markdown headings.
-  s=s.replace(/^######[ \t]+(.+)$/gm,"<h6>$1</h6>");
-  s=s.replace(/^#####[ \t]+(.+)$/gm,"<h5>$1</h5>");
-  s=s.replace(/^####[ \t]+(.+)$/gm,"<h4>$1</h4>");
-  s=s.replace(/^###[ \t]+(.+)$/gm,"<h3>$1</h3>");
-  s=s.replace(/^##[ \t]+(.+)$/gm,"<h2>$1</h2>");
-  s=s.replace(/^#[ \t]+(.+)$/gm,"<h1>$1</h1>");
-
-  // Convert bold, italic and horizontal rules.
-  s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
-  s=s.replace(/__(.+?)__/g,"<strong>$1</strong>");
-  s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
-  s=s.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");
-  s=s.replace(/^[ \t]*---+[ \t]*$/gm,"<hr>");
-
-  // Convert ordered and unordered lists.
-  const listLines=s.split("\n");
-  const formattedLines=[];
-  let listType=null;
-
-  function closeList(){
-    if(listType){
-      formattedLines.push(listType==="ol"?"</ol>":"</ul>");
-      listType=null;
-    }
-  }
-
-  listLines.forEach(line=>{
-    const unordered=line.match(/^\s*[-*+]\s+(.+)$/);
-    const ordered=line.match(/^\s*\d+[.)]\s+(.+)$/);
-
-    if(unordered||ordered){
-      const newType=ordered?"ol":"ul";
-
-      if(listType!==newType){
-        closeList();
-        formattedLines.push(newType==="ol"?"<ol>":"<ul>");
-        listType=newType;
-      }
-
-      formattedLines.push("<li>"+(unordered?unordered[1]:ordered[1])+"</li>");
-    }else{
-      closeList();
-      formattedLines.push(line);
-    }
-  });
-
-  closeList();
-  s=formattedLines.join("\n");
-
-  // Keep list items together and avoid unnecessary breaks around lists.
-  s=s.replace(/(<\/li>)\n+(<li>)/g,"$1$2");
-  s=s.replace(/(<\/ol>|<\/ul>)\n+(<br>|<h[1-6]>)/g,"$1$2");
-  s=s.replace(/(<\/ol>|<\/ul>)\n+/g,"$1");
-  s=s.replace(/(<\/div>)\n+/g,"$1");
-  s=s.replace(/\n{3,}/g,"\n\n");
-  s=s.replace(/\n{2}/g,"<br><br>");
-  s=s.replace(/\n/g,"<br>");
-
-  // Restore protected inline and fenced code.
-  s=s.replace(/VAMNEXINLINE(\d+)END/g,(_,index)=>{
-    return inlineCodes[Number(index)]||"";
-  });
-
-  s=s.replace(/VAMNEXCODE(\d+)END/g,(_,index)=>{
-    return codeBlocks[Number(index)]||"";
-  });
-
-  return s;
+  return html;
 }
+
 
 
 function welcome(){
@@ -1439,9 +1508,21 @@ chatContent.querySelectorAll("[data-regenerate]").forEach(button=>{
   button.addEventListener("click",()=>regenerate());
 });
 
+  
   }
+
+  // Render mathematical expressions after the chat content is updated.
+  if (!busy && window.MathJax?.typesetPromise) {
+    window.MathJax.typesetClear?.([chatContent]);
+
+    window.MathJax.typesetPromise([chatContent]).catch(error => {
+      console.error("VAMNEX MathJax rendering error:", error);
+    });
+  }
+
   chatArea.scrollTop=chatArea.scrollHeight;
 }
+
 
 function renderHistory(){
   const historySearch=$("historySearch");
