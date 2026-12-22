@@ -312,35 +312,70 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 /* Tables */
+
+/* Tables */
 .vamnex-table-wrap{
+  display:block;
   width:100%;
   max-width:100%;
   overflow-x:auto;
-  margin:14px 0;
+  overflow-y:hidden;
+  margin:18px 0;
   border:1px solid var(--border);
-  border-radius:9px;
+  border-radius:10px;
+  -webkit-overflow-scrolling:touch;
 }
 
 .bubble table{
   border-collapse:collapse;
   width:100%;
-  min-width:300px;
-  font-size:13px;
-  line-height:1.6;
+  min-width:520px;
+  table-layout:auto;
+  font-size:14px;
+  line-height:1.7;
 }
 
 .bubble th,
 .bubble td{
   border:1px solid var(--border);
-  padding:10px 12px;
+  padding:12px 14px;
   text-align:left;
-  vertical-align:top;
+  vertical-align:middle;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+  min-width:90px;
+}
+
+.bubble th:first-child,
+.bubble td:first-child{
+  min-width:110px;
 }
 
 .bubble th{
   background:var(--panel2);
   font-weight:750;
+  color:var(--text);
 }
+
+/* Keep mathematical formulas readable inside tables */
+.bubble td mjx-container,
+.bubble th mjx-container{
+  max-width:none;
+}
+
+@media(max-width:600px){
+  .bubble table{
+    min-width:520px;
+    font-size:13px;
+  }
+
+  .bubble th,
+  .bubble td{
+    padding:10px 12px;
+  }
+}
+
 
 /* Mathematical equations */
 .bubble mjx-container{
@@ -1418,11 +1453,12 @@ function formatText(value){
     return token;
   }
 
-  // Display mathematics.
-  raw = raw.replace(
-    /\\\[([\s\S]*?)\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases)\}[\s\S]*?\\end\{\1\}|\$\$([\s\S]*?)\$\$/g,
-    protectMath
-  );
+  
+// Display mathematics.
+raw = raw.replace(
+  /\\\[([\s\S]*?)\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases)\}[\s\S]*?\\end\{\2\}|\$\$([\s\S]*?)\$\$/g,
+  protectMath
+);
 
   // Inline mathematics.
   raw = raw.replace(
