@@ -480,15 +480,41 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-size:15px;line-height:1.5;padding:6px 4px;
 }
 #messageInput::placeholder{color:var(--muted)}
-.composer-bottom{display:flex;align-items:center;justify-content:space-between}
+.composer-bottom{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  flex-wrap:nowrap;
+  gap:8px;
+}
+
 .composer-tools{
   display:flex;
-  align-items:center;
   flex-direction:row;
-  gap:8px;
+  align-items:center;
+  gap:6px;
   flex-shrink:0;
 }
-.composer-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+.composer-actions{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+  margin-left:auto;
+  flex-shrink:0;
+}
+
+.camera-btn{
+  width:35px;
+  height:35px;
+  min-width:35px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
 .composer-btn{
   width:35px;height:35px;border-radius:10px;border:0;
   background:transparent;color:var(--muted);font-size:18px;
