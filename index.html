@@ -2618,12 +2618,16 @@ $("sendButton").addEventListener("click",()=>{
   else sendMessage($("messageInput").value);
 });
 
+
 $("messageInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter"&&!event.shiftKey){
-    event.preventDefault();
-    if(!busy)sendMessage($("messageInput").value);
+  if(event.key==="Enter" && !event.shiftKey){
+
+    // On mobile and desktop, Enter inserts a new line.
+    // Sending is handled only by the Send button.
+    return;
   }
 });
+
 
 $("messageInput").addEventListener("input",event=>{
   event.target.style.height="32px";
