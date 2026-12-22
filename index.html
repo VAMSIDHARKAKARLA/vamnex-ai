@@ -1,0 +1,2791 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<meta name="description" content="VAMNEX AI — a personal assistant for ideas, learning, work and everyday life.">
+<title>VAMNEX AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="kkr-logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#080d19;--panel:#0e1626;--panel2:#141f32;
+  --text:#edf3ff;--muted:#91a0b8;--border:rgba(148,170,205,.15);
+  --accent:#58bdff;--accent2:#887dff;--user:#1b2e4b;
+  --shadow:0 15px 45px rgba(0,0,0,.22);
+}
+body.light{
+  --bg:#f5f7fb;--panel:#fff;--panel2:#edf2f9;
+  --text:#17243a;--muted:#687790;--border:rgba(40,65,100,.14);
+  --user:#e5efff;--shadow:0 12px 35px rgba(30,55,90,.08);
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  height:100dvh;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+
+  font-family:
+    "Inter",
+    "Noto Sans Telugu",
+    "Noto Sans Tamil",
+    "Noto Sans Devanagari",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+
+  font-size:15px;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:normal;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.app{height:100dvh;display:flex;overflow:hidden}
+.sidebar{
+  width:285px;flex-shrink:0;background:var(--panel);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  padding:18px 14px;z-index:5;transition:transform .25s;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 8px 21px}
+.logo{width:43px;height:43px;object-fit:contain;border-radius:13px}
+.brand-name{font-size:18px;font-weight:760;letter-spacing:.35px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.new-chat{
+  display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;
+  border:1px solid var(--border);border-radius:12px;background:var(--panel2);
+  color:var(--text);font-weight:650;text-align:left;
+}
+.new-chat:hover,.tool:hover,.history-item:hover{background:var(--panel2)}
+.history-heading{
+  display:flex;align-items:center;justify-content:space-between;color:var(--muted);
+  font-size:11px;font-weight:750;letter-spacing:1px;margin:23px 8px 9px;
+}
+.search-wrap{position:relative;margin:0 2px 9px}
+.search-wrap span{position:absolute;left:11px;top:9px;color:var(--muted)}
+.history-search{
+  width:100%;padding:9px 10px 9px 32px;border:1px solid var(--border);
+  border-radius:9px;background:var(--bg);color:var(--text);outline:0;font-size:12px;
+}
+.history-search:focus{border-color:var(--accent)}
+.history{flex:1;overflow:auto;min-height:70px}
+.history-item{
+  display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;
+  color:var(--muted);font-size:13px;cursor:pointer;min-width:0;
+  user-select:none;position:relative;
+}
+.history-item.active{background:var(--panel2);color:var(--text)}
+.history-item .history-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.side-bottom{border-top:1px solid var(--border);padding-top:11px}
+.tool{
+  width:100%;padding:10px;background:transparent;color:var(--muted);
+  border:0;border-radius:9px;text-align:left;display:flex;align-items:center;
+  gap:11px;font-size:13px;
+}
+.profile{display:flex;align-items:center;gap:10px;padding:13px 8px 2px}
+.avatar{
+  width:33px;height:33px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#06111e;font-weight:800;
+}
+.profile small{display:block;color:var(--muted);margin-top:3px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:65px;flex-shrink:0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+}
+.top-left{display:flex;align-items:center;gap:11px}
+.mobile-logo{display:none;width:34px;height:34px;object-fit:contain}
+.top-title{font-size:14px;font-weight:720}
+.top-right{display:flex;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font-size:17px;
+}
+.icon-btn:hover{background:var(--panel2)}
+.chat-area{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:28px 18px 24px}
+.chat-content{width:100%;max-width:820px;min-width:0;margin:0 auto;min-height:100%}
+.welcome{
+  min-height:64vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:22px 10px;
+}
+.welcome-logo{width:69px;height:69px;object-fit:contain;margin-bottom:19px;border-radius:19px}
+.welcome h1{font-size:clamp(27px,5vw,37px);margin:0 0 10px;letter-spacing:-1px}
+.gradient{
+  background:linear-gradient(100deg,#5bc4ff,#9588ff);
+  color:transparent;background-clip:text;
+}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.7;max-width:530px;margin:0}
+.suggestions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;width:min(100%,650px);margin-top:29px;
+}
+.suggestion{
+  background:var(--panel);border:1px solid var(--border);border-radius:13px;
+  padding:13px;text-align:left;color:var(--text);font-size:12.5px;
+  line-height:1.5;transition:border-color .2s,transform .2s;
+}
+.suggestion:hover{border-color:var(--accent);transform:translateY(-1px)}
+.suggestion strong{display:block;margin-bottom:4px;font-size:13px}
+.welcome-note{font-size:11px;color:var(--muted);margin-top:16px}
+.message{
+  display:flex;gap:12px;width:100%;min-width:0;margin:23px 0;align-items:flex-start;
+}
+.message.user{justify-content:flex-end}
+.msg-avatar{
+  width:31px;height:31px;flex-shrink:0;border-radius:10px;
+  display:grid;place-items:center;background:var(--panel2);
+  font-size:12px;font-weight:750;
+}
+.message>div:not(.msg-avatar){flex:0 1 auto;width:max-content;max-width:calc(100% - 43px);min-width:0}
+
+/* =====================================
+   VAMNEX AI — PROFESSIONAL RESPONSE UI
+===================================== */
+
+.bubble{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--panel);
+  font-size:14px;
+  line-height:1.75;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  color:var(--text);
+}
+
+/* User messages */
+.message.user .bubble{
+  background:var(--user);
+  border-color:rgba(120,165,220,.15);
+}
+
+/* Paragraphs */
+.bubble p{
+  margin:0 0 13px;
+  line-height:1.75;
+}
+
+.bubble p:last-child{
+  margin-bottom:0;
+}
+
+/* Headings */
+.bubble h1,
+.bubble h2,
+.bubble h3,
+.bubble h4,
+.bubble h5,
+.bubble h6{
+  font-weight:750;
+  line-height:1.4;
+  margin:20px 0 10px;
+  color:var(--text);
+}
+
+.bubble h1{font-size:1.4em}
+.bubble h2{font-size:1.3em}
+.bubble h3{font-size:1.18em}
+.bubble h4{font-size:1.1em}
+.bubble h5{font-size:1.05em}
+.bubble h6{font-size:1em}
+
+.bubble h1:first-child,
+.bubble h2:first-child,
+.bubble h3:first-child{
+  margin-top:0;
+}
+
+/* Bold and italic */
+.bubble strong,
+.bubble b{
+  font-weight:750;
+  color:inherit;
+}
+
+.bubble em{
+  font-style:italic;
+}
+
+/* Lists */
+.bubble ul,
+.bubble ol{
+  padding-left:25px;
+  margin:10px 0 15px;
+}
+
+.bubble li{
+  padding-left:3px;
+  margin:6px 0;
+  line-height:1.7;
+}
+
+.bubble li > p{
+  margin:4px 0;
+}
+
+.bubble li::marker{
+  color:var(--accent);
+}
+
+/* Links */
+.bubble a{
+  color:var(--accent);
+  text-decoration:underline;
+  overflow-wrap:anywhere;
+}
+
+/* Horizontal separators */
+.bubble hr{
+  border:0;
+  border-top:1px solid var(--border);
+  margin:18px 0;
+}
+
+/* Blockquotes */
+.bubble blockquote{
+  margin:14px 0;
+  padding:10px 14px;
+  border-left:3px solid var(--accent);
+  background:var(--panel2);
+  border-radius:5px;
+}
+
+.bubble blockquote p:last-child{
+  margin-bottom:0;
+}
+
+/* Code blocks */
+.bubble pre{
+  overflow-x:auto;
+  padding:14px;
+  margin:13px 0;
+  background:#070c15;
+  color:#dceaff;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;
+  white-space:pre;
+  max-width:100%;
+  font-size:13px;
+  line-height:1.65;
+  tab-size:2;
+}
+
+.bubble pre code{
+  padding:0;
+  background:transparent;
+  color:inherit;
+  border:0;
+  white-space:pre;
+}
+
+.bubble code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.9em;
+  padding:2px 5px;
+  border-radius:5px;
+  background:var(--panel2);
+  overflow-wrap:anywhere;
+}
+
+/* Tables */
+
+/* Tables */
+.vamnex-table-wrap{
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  margin:18px 0;
+  border:1px solid var(--border);
+  border-radius:10px;
+  -webkit-overflow-scrolling:touch;
+}
+
+.bubble table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:520px;
+  table-layout:auto;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.bubble th,
+.bubble td{
+  border:1px solid var(--border);
+  padding:12px 14px;
+  text-align:left;
+  vertical-align:middle;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+  min-width:90px;
+}
+
+.bubble th:first-child,
+.bubble td:first-child{
+  min-width:110px;
+}
+
+.bubble th{
+  background:var(--panel2);
+  font-weight:750;
+  color:var(--text);
+}
+
+/* Keep mathematical formulas readable inside tables */
+.bubble td mjx-container,
+.bubble th mjx-container{
+  max-width:none;
+}
+
+@media(max-width:600px){
+  .bubble table{
+    min-width:520px;
+    font-size:13px;
+  }
+
+  .bubble th,
+  .bubble td{
+    padding:10px 12px;
+  }
+}
+
+
+/* Mathematical equations */
+.bubble mjx-container{
+  max-width:100%;
+}
+
+.bubble mjx-container[display="true"]{
+  display:block;
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  margin:16px 0 !important;
+  padding:5px 0;
+}
+
+/* Images inside responses */
+.bubble img{
+  max-width:100%;
+  height:auto;
+  border-radius:9px;
+}
+
+/* Small screens */
+@media(max-width:600px){
+  .bubble{
+    padding:12px 13px;
+    font-size:13.5px;
+  }
+
+  .bubble table{
+    font-size:12px;
+  }
+
+  .bubble th,
+  .bubble td{
+    padding:8px;
+  }
+
+  .bubble pre{
+    font-size:12px;
+  }
+}
+
+
+.msg-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+
+.msg-actions button{
+  width:34px;
+  height:34px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--muted);
+  padding:7px;
+  cursor:pointer;
+  transition:background .2s,color .2s;
+}
+
+.msg-actions button:hover{
+  color:var(--accent);
+  background:rgba(128,128,128,.12);
+}
+
+.msg-actions button svg{
+  width:18px;
+  height:18px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.msg-actions button.active{
+  color:var(--accent);
+}
+
+.typing{color:var(--muted);font-size:13px;padding:12px}
+.composer-wrap{
+  flex-shrink:0;padding:10px 18px 15px;
+  background:linear-gradient(transparent,var(--bg) 25%);
+}
+.composer{max-width:820px;margin:auto}
+.input-box{
+  width:100%;min-width:0;border:1px solid var(--border);background:var(--panel);
+  border-radius:18px;padding:9px 12px 8px;box-shadow:var(--shadow);
+}
+.input-box:focus-within{border-color:rgba(84,186,255,.5)}
+#messageInput{
+  display:block;width:100%;min-width:0;height:32px;min-height:32px;max-height:150px;
+  resize:none;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;
+  background:transparent;border:0;outline:0;color:var(--text);
+  font-size:15px;line-height:1.5;padding:6px 4px;
+}
+#messageInput::placeholder{color:var(--muted)}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between}
+.composer-tools{
+  display:flex;
+  align-items:center;
+  flex-direction:row;
+  gap:8px;
+  flex-shrink:0;
+}
+.composer-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.composer-btn{
+  width:35px;height:35px;border-radius:10px;border:0;
+  background:transparent;color:var(--muted);font-size:18px;
+}
+.composer-btn:hover{background:var(--panel2);color:var(--text)}
+.attach-btn{
+  width:46px;height:46px;min-width:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.voice-btn{
+  width:42px;height:42px;min-width:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:transparent;
+}
+.send-btn{
+  width:38px;height:38px;border:0;border-radius:13px;
+  background:linear-gradient(135deg,#56bdff,#8278ff);
+  color:#06111e;font-size:19px;font-weight:800;
+}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
+#fileInput,#cameraInput{display:none}
+.file-preview{font-size:12px;color:var(--accent);padding:4px 5px;display:none}
+.footer-note{text-align:center;font-size:10px;color:var(--muted);margin-top:9px}
+.overlay{display:none}
+.modal-backdrop{
+  display:none;position:fixed;inset:0;background:#0009;z-index:20;
+  align-items:center;justify-content:center;padding:18px;
+}
+.modal{
+  width:min(100%,920px);height:min(86vh,720px);overflow:hidden;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;
+}
+.settings-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:19px 22px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.settings-header h2{font-size:19px;margin:0}
+.settings-close{
+  width:34px;height:34px;border:0;border-radius:9px;
+  background:var(--panel2);color:var(--text);font-size:19px;
+}
+.settings-layout{display:flex;flex:1;min-height:0}
+.settings-nav{
+  width:225px;flex-shrink:0;padding:15px 11px;
+  border-right:1px solid var(--border);overflow-y:auto;
+}
+.settings-nav button{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+  padding:11px 12px;margin-bottom:4px;border:0;border-radius:9px;
+  background:transparent;color:var(--muted);font-size:13px;
+}
+.settings-nav button:hover,.settings-nav button.active{background:var(--panel2);color:var(--text)}
+.settings-nav button.active{font-weight:700}
+.settings-content{flex:1;min-width:0;overflow-y:auto;padding:23px 25px}
+.settings-panel{display:none}
+.settings-panel.active{display:block}
+.settings-panel h3{font-size:19px;margin:0 0 7px}
+.settings-description{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 21px}
+.setting-group{
+  border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:13px;
+}
+.setting-group h4{font-size:13px;margin:0 0 6px}
+.setting-group p{font-size:12px;color:var(--muted);line-height:1.65;margin:5px 0 0}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;padding:10px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:0}
+.setting-row strong{font-size:13px;font-weight:600}
+.setting-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
+.setting-control{max-width:230px;width:42%;flex-shrink:0}
+.setting-control input:not([type=checkbox]),.setting-control select,
+.settings-content input[type=text],.settings-content input[type=url],
+.settings-content select,.settings-content textarea{
+  width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;
+  background:var(--bg);color:var(--text);outline:0;font-size:12px;
+}
+.settings-content input:focus,.settings-content select:focus,
+.settings-content textarea:focus{border-color:var(--accent)}
+.setting-control input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.settings-action{
+  border:1px solid var(--border);border-radius:9px;background:var(--panel2);
+  color:var(--text);padding:9px 12px;font-size:12px;white-space:nowrap;
+}
+.settings-action:hover{border-color:var(--accent)}
+.settings-action.primary{background:var(--accent);color:#06111e;border-color:transparent;font-weight:700}
+.settings-action.danger{color:#ff8585}
+.status-pill{
+  display:inline-block;font-size:10px;padding:5px 8px;border-radius:20px;
+  background:var(--panel2);color:var(--muted);
+}
+.status-pill.pending{color:#e9b85f}.status-pill.ready{color:#6fd7a1}
+.account-card{
+  display:flex;align-items:center;gap:14px;padding:17px;
+  border:1px solid var(--border);border-radius:13px;margin-bottom:14px;
+}
+.account-avatar{
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#06111e;font-size:20px;font-weight:800;
+}
+.account-info strong{font-size:14px}
+.account-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.settings-note{
+  padding:12px 14px;border-radius:10px;background:var(--panel2);
+  color:var(--muted);font-size:11px;line-height:1.65;margin-top:12px;
+}
+.settings-content textarea{min-height:95px;resize:vertical}
+.modal-actions{
+  display:flex;justify-content:flex-end;gap:8px;padding:13px 22px;
+  border-top:1px solid var(--border);flex-shrink:0;
+}
+.modal-actions button{
+  padding:9px 14px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);
+}
+.modal-actions .primary{background:var(--accent);color:#06111e;border:0;font-weight:700}
+.toast{
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%);
+  background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 15px;font-size:12px;display:none;z-index:30;max-width:90vw;
+}
+.menu-pop{
+  position:fixed;z-index:25;display:none;min-width:155px;padding:6px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;box-shadow:var(--shadow);
+}
+.menu-pop button{
+  width:100%;text-align:left;border:0;background:transparent;color:var(--text);
+  padding:9px 13px;border-radius:9px;font-size:13px;
+}
+.menu-pop button:hover{background:var(--panel2)}
+.menu-pop button.delete{color:#ff8585}
+@media(max-width:760px){
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);
+    width:285px;box-shadow:var(--shadow);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .overlay{position:fixed;inset:0;background:#0008;z-index:4}
+  .overlay.show{display:block}
+  .mobile-logo{display:block}
+  .topbar{height:58px;padding:0 12px}
+  .chat-area{padding:14px 12px}
+  .composer-wrap{padding:8px 10px 11px}
+  .suggestions{grid-template-columns:1fr;gap:8px;margin-top:22px}
+  .suggestion{padding:11px}
+  .welcome{min-height:58vh}
+  .bubble{font-size:13.5px}
+  .message{margin:19px 0}
+  .modal-backdrop{padding:8px}
+  .modal{height:94vh;width:100%;border-radius:14px}
+  .settings-header{padding:14px 16px}
+  .settings-layout{flex-direction:column}
+  .settings-nav{
+    width:100%;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
+    border-right:0;border-bottom:1px solid var(--border);padding:9px;flex-shrink:0;
+  }
+  .settings-nav button{
+    width:auto;flex-shrink:0;white-space:nowrap;padding:9px 11px;
+    margin:0;font-size:11px;
+  }
+  .settings-content{padding:16px 13px}
+  .setting-group{padding:12px}
+  .setting-row{gap:8px}
+  .setting-control{width:44%}
+  .modal-actions{padding:11px 14px}
+}
+@media(max-width:400px){
+  .settings-nav button{font-size:10px;padding:8px}
+  .setting-row strong{font-size:12px}
+  .setting-row small{font-size:10px}
+  .settings-action{padding:8px;font-size:11px}
+}
+  
+/* =========================================
+   VAMNEX AI — CLEAN CHAT MESSAGE DESIGN
+   ========================================= */
+
+/* Keep the message layout responsive */
+.message{
+  width:100%;
+  min-width:0;
+  align-items:flex-start;
+}
+
+.message-content{
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
+}
+
+/* Assistant response: plain text on chat background */
+.message.assistant .bubble{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  width:100%;
+  max-width:100%;
+  line-height:1.8;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+
+/* User question: distinct rounded coloured bubble */
+.message.user{
+  justify-content:flex-end;
+}
+
+.message.user .message-content{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  flex:0 1 auto;
+  width:auto;
+  max-width:calc(100% - 43px);
+}
+
+.message.user .bubble{
+  background:var(--user) !important;
+  border:1px solid rgba(120,165,220,.18) !important;
+  border-radius:18px !important;
+  padding:12px 16px !important;
+  width:auto;
+  max-width:100%;
+  line-height:1.7;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+
+/* Assistant headings and paragraphs */
+.message.assistant .bubble h1,
+.message.assistant .bubble h2,
+.message.assistant .bubble h3,
+.message.assistant .bubble h4{
+  margin:22px 0 10px;
+  line-height:1.4;
+  font-weight:700;
+}
+
+.message.assistant .bubble h1{font-size:1.45rem}
+.message.assistant .bubble h2{font-size:1.3rem}
+.message.assistant .bubble h3{font-size:1.15rem}
+.message.assistant .bubble h4{font-size:1.05rem}
+
+.message.assistant .bubble p{
+  margin:9px 0;
+}
+
+.message.assistant .bubble ul,
+.message.assistant .bubble ol{
+  padding-left:25px;
+  margin:10px 0;
+}
+
+.message.assistant .bubble li{
+  margin:5px 0;
+}
+
+/* Keep code blocks independently readable */
+.message.assistant .bubble pre{
+  max-width:100%;
+  overflow-x:auto;
+  white-space:pre;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+
+/* Tables should scroll instead of squeezing columns */
+.message.assistant .vamnex-table-wrap{
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+.message.assistant .vamnex-table-wrap table{
+  min-width:300px;
+  width:max-content;
+  max-width:100%;
+  border-collapse:collapse;
+}
+
+.message.assistant .vamnex-table-wrap th,
+.message.assistant .vamnex-table-wrap td{
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+
+/* Keep action buttons below the assistant answer */
+.message.assistant .msg-actions{
+  margin-top:12px;
+}
+
+/* Mobile layout */
+@media(max-width:600px){
+  .message{
+    gap:9px;
+    margin:18px 0;
+  }
+
+  .message.assistant .message-content{
+    max-width:100%;
+  }
+
+  .message.user .message-content{
+    max-width:calc(100% - 38px);
+  }
+
+  .message.user .bubble{
+    padding:10px 13px !important;
+  }
+
+  .message.assistant .bubble{
+    font-size:14px;
+  }
+}
+
+/* ==========================================
+   VAMNEX AI — FINAL TYPOGRAPHY IMPROVEMENTS
+========================================== */
+
+/* Consistent font across interface controls */
+button,
+input,
+textarea,
+select{
+  font-family:inherit;
+  letter-spacing:normal;
+}
+
+/* Assistant response typography */
+.message.assistant .bubble{
+  font-family:
+    "Inter",
+    "Noto Sans Telugu",
+    "Noto Sans Tamil",
+    "Noto Sans Devanagari",
+    system-ui,
+    sans-serif;
+
+  font-size:15px;
+  font-weight:400;
+  line-height:1.8;
+  letter-spacing:normal;
+  color:var(--text);
+  font-kerning:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+
+/* Natural paragraph spacing */
+.message.assistant .bubble p{
+  font-size:15px;
+  line-height:1.8;
+  margin:0 0 14px;
+}
+
+/* Clear heading hierarchy */
+.message.assistant .bubble h1{
+  font-size:1.5em;
+  font-weight:700;
+}
+
+.message.assistant .bubble h2{
+  font-size:1.3em;
+  font-weight:700;
+}
+
+.message.assistant .bubble h3{
+  font-size:1.15em;
+  font-weight:650;
+}
+
+.message.assistant .bubble h4,
+.message.assistant .bubble h5,
+.message.assistant .bubble h6{
+  font-size:1.05em;
+  font-weight:650;
+}
+
+/* Readable bold text */
+.message.assistant .bubble strong,
+.message.assistant .bubble b{
+  font-weight:700;
+}
+
+/* Better sentence and list readability */
+.message.assistant .bubble ul,
+.message.assistant .bubble ol{
+  line-height:1.8;
+  margin:12px 0 16px;
+}
+
+.message.assistant .bubble li{
+  line-height:1.8;
+  margin:5px 0;
+}
+
+/* Improve user message typography */
+.message.user .bubble{
+  font-family:inherit;
+  font-size:14.5px;
+  font-weight:400;
+  line-height:1.75;
+  letter-spacing:normal;
+}
+
+/* Correct assistant message content width */
+.message.assistant .message-content{
+  flex:1 1 0%;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+
+/* Multilingual text support */
+.bubble,
+.bubble p,
+.bubble li,
+.bubble h1,
+.bubble h2,
+.bubble h3{
+  word-break:normal;
+  overflow-wrap:anywhere;
+  hyphens:none;
+}
+
+/* Mobile typography */
+@media(max-width:600px){
+  .message.assistant .bubble{
+    font-size:14.5px;
+    line-height:1.8;
+  }
+
+  .message.assistant .bubble p{
+    font-size:14.5px;
+    line-height:1.8;
+  }
+}
+
+</style>
+  <!-- Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- HTML security -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+<!-- Mathematical notation configuration -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [
+      ['\\(', '\\)'],
+      ['$', '$']
+    ],
+    displayMath: [
+      ['\\[', '\\]'],
+      ['$$', '$$']
+    ],
+    processEscapes: true,
+    packages: {
+      '[+]': ['ams']
+    }
+  },
+  options: {
+    skipHtml: true
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<!-- MathJax engine -->
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img class="logo" src="kkr-logo.png" alt="VAMNEX logo">
+      <div><div class="brand-name">VAMNEX AI</div><div class="brand-sub">Your personal AI space</div></div>
+    </div>
+    <button class="new-chat" id="newChat">＋ New chat</button>
+    <div class="history-heading"><span>RECENT CHATS</span></div>
+    <div class="search-wrap">
+      <span>⌕</span>
+      <input class="history-search" id="historySearch" type="search" placeholder="Search conversations...">
+    </div>
+    <div class="history" id="history"></div>
+    <div class="side-bottom">
+      <button class="tool" id="themeButton">◐ <span>Appearance</span></button>
+      <button class="tool" id="exportButton">⇩ <span>Export conversation</span></button>
+      <button class="tool" id="settingsButton">⚙ <span>Settings</span></button>
+      <div class="profile">
+        <div class="avatar" id="sidebarAvatar">V</div>
+        <div><strong style="font-size:13px">Guest account</strong><small>Temporary session</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn" id="menuButton" aria-label="Open menu">☰</button>
+        <img class="mobile-logo" src="kkr-logo.png" alt="VAMNEX logo">
+        <div class="top-title">VAMNEX AI</div>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="newChatTop" title="New chat">＋</button>
+        <button class="icon-btn" id="themeTop" title="Change theme">◐</button>
+      </div>
+    </header>
+
+    <section class="chat-area" id="chatArea"><div class="chat-content" id="chatContent"></div></section>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="input-box">
+          <div class="file-preview" id="filePreview"></div>
+          <textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea>
+          <div class="composer-bottom">
+            
+<div class="composer-tools">
+  <button class="composer-btn attach-btn" id="attachButton" title="Attach TXT files">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+
+  <button class="composer-btn camera-btn" id="cameraButton" title="Take a photo or choose from gallery">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+      <circle cx="12" cy="13" r="3"/>
+    </svg>
+  </button>
+</div>
+
+            <div class="composer-actions">
+              <button class="composer-btn voice-btn" id="voiceButton" title="Speak your message">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="12" rx="3"/>
+                  <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
+                </svg>
+              </button>
+              <button class="send-btn" id="sendButton" title="Send message">↑</button>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note">VAMNEX AI can help with ideas, learning, work and everyday questions.</div>
+      </div>
+      <input type="file" id="fileInput" accept=".txt,text/plain">
+
+<input
+  type="file"
+  id="cameraInput"
+  accept="image/*"
+  style="display:none;"
+>
+    </div>
+  </main>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="settings-close" id="closeSettings" aria-label="Close settings">×</button>
+    </div>
+    <div class="settings-layout">
+      <nav class="settings-nav" aria-label="Settings navigation">
+        <button class="active" data-settings-tab="account">👤 Account</button>
+        <button data-settings-tab="general">⚙ General</button>
+        <button data-settings-tab="voice">🎙 Voice</button>
+        <button data-settings-tab="security">🔒 Security & Privacy</button>
+        <button data-settings-tab="storage">▤ Data & Storage</button>
+        <button data-settings-tab="notifications">♧ Notifications</button>
+        <button data-settings-tab="help">ⓘ Help & Support</button>
+      </nav>
+      <div class="settings-content">
+
+        <section class="settings-panel active" id="panel-account">
+          <h3>Account</h3>
+          <p class="settings-description">Manage your VAMNEX AI account and sign-in preferences.</p>
+          <div class="account-card">
+            <div class="account-avatar" id="accountAvatar">V</div>
+            <div class="account-info"><strong id="accountName">Guest account</strong><small id="accountEmail">Not signed in · Temporary session</small></div>
+          </div>
+          <div class="setting-group">
+            <h4>Email account</h4>
+            <p>Create a VAMNEX AI account or sign in to access your conversations across devices.</p>
+            <div style="margin-top:12px">
+              <input id="authName" type="text" placeholder="Your name (for registration)" style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+              <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" style="width:100%;padding:11px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+              <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;padding:11px;margin-bottom:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="settings-action primary" id="emailSignInButton">Sign in</button>
+                <button class="settings-action" id="emailRegisterButton">Create account</button>
+                <button class="settings-action" id="resetPasswordButton">Forgot password?</button>
+              </div>
+              <p id="authMessage" style="margin-top:10px;overflow-wrap:anywhere"></p>
+            </div>
+          </div>
+          <div class="setting-group">
+            <h4>Google account</h4>
+            <p>Use your Google account to sign in and synchronize your conversations.</p>
+            <div style="margin-top:12px"><button class="settings-action primary" id="googleSignInButton">Continue with Google</button></div>
+          </div>
+          <div class="setting-group">
+            <h4>Account management</h4>
+            <div class="setting-row"><div><strong>Switch account</strong><small>Choose another Google account.</small></div><button class="settings-action" id="switchAccountButton">Switch</button></div>
+            <div class="setting-row"><div><strong>Sign out</strong><small>Sign out from your connected account.</small></div><button class="settings-action" id="signOutButton">Sign out</button></div>
+          </div>
+          <div class="settings-note">Your account uses Firebase Authentication. When signed in, your conversations are synchronized through Cloud Firestore. Guest conversations are stored temporarily in this browser session.</div>
+        </section>
+
+        <section class="settings-panel" id="panel-general">
+          <h3>General</h3>
+          <p class="settings-description">Customize the appearance and general experience of VAMNEX AI.</p>
+          <div class="setting-group">
+            <h4>Appearance</h4>
+            <div class="setting-row"><div><strong>Theme</strong><small>Choose how VAMNEX AI looks.</small></div><div class="setting-control"><select id="themePreference"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div></div>
+          </div>
+          <div class="setting-group">
+            <h4>Language preferences</h4>
+            <div class="setting-row"><div><strong>Interface language</strong><small>Language used for app labels and navigation where translations are available.</small></div><div class="setting-control"><select id="interfaceLanguage"><option value="en">English</option><option value="te">Telugu (preference)</option><option value="ta">Tamil (preference)</option><option value="hi">Hindi (preference)</option></select></div></div>
+            <p>The current interface is displayed in English. Other language interface translations can be added separately.</p>
+          </div>
+          <div class="setting-group">
+            <h4>Personalization</h4>
+            <div class="setting-row"><div><strong>Response style</strong><small>Choose the default level of detail in AI answers.</small></div><div class="setting-control"><select id="responsePreference"><option value="adaptive">Adaptive (recommended)</option><option value="concise">Concise</option><option value="detailed">Detailed</option></select></div></div>
+            <div class="setting-row"><div><strong>Use natural emojis</strong><small>Allow occasional relevant emojis in responses.</small></div><div class="setting-control"><input type="checkbox" id="emojiPreference"></div></div>
+          </div>
+        </section>
+
+        <section class="settings-panel" id="panel-voice">
+          <h3>Voice</h3>
+          <p class="settings-description">Configure voice input and spoken AI responses.</p>
+          <div class="setting-group">
+            <h4>Voice input</h4>
+            <div class="setting-row"><div><strong>Voice input language</strong><small>Choose the language you speak when using the microphone.</small></div><div class="setting-control"><select id="voiceLanguage">
+              <option value="auto">Auto / browser default</option><option value="en-IN">English (India)</option><option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="ur-IN">Urdu</option><option value="en-US">English (US)</option>
+            </select></div></div>
+          </div>
+          <div class="setting-group">
+            <h4>Voice playback</h4>
+            <div class="setting-row"><div><strong>Read AI replies aloud</strong><small>Automatically speak each AI response.</small></div><div class="setting-control"><input type="checkbox" id="speakReplies"></div></div>
+            <div class="setting-row"><div><strong>Speech rate</strong><small>Adjust the speed of spoken responses.</small></div><div class="setting-control"><select id="speechRate"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option><option value="1.4">Very fast</option></select></div></div>
+            <div class="setting-row"><div><strong>Test voice playback</strong><small>Check whether your browser supports speech.</small></div><button class="settings-action" id="testVoiceButton">Test voice</button></div>
+          </div>
+          <div class="settings-note">Voice recognition and speech playback depend on browser and device support. Chrome generally provides good support.</div>
+        </section>
+
+        <section class="settings-panel" id="panel-security">
+          <h3>Security & Privacy</h3>
+          <p class="settings-description">Understand how your current session and account data are handled.</p>
+          <div class="setting-group">
+            <h4>Current session</h4>
+            <div class="setting-row"><div><strong>Session type</strong><small id="sessionTypeDescription">Your current conversations are stored temporarily in this browser session.</small></div><span class="status-pill ready" id="sessionTypeBadge">Guest session</span></div>
+            <div class="setting-row"><div><strong>Account status</strong><small id="accountPrivacyDescription">Sign in to synchronize conversations across devices.</small></div><span class="status-pill pending" id="accountPrivacyBadge">Guest mode</span></div>
+          </div>
+          <div class="setting-group">
+            <h4>Data privacy</h4>
+            <p>Guest conversation history is stored in sessionStorage in your browser. Signed-in conversations are stored in your VAMNEX AI Firestore account.</p>
+            <p>Your messages are sent to the configured Cloudflare Worker. The Worker and its AI provider process those requests. Avoid sharing passwords, payment details or other sensitive information.</p>
+          </div>
+          <div class="setting-group">
+            <h4>Account security</h4>
+            <p>VAMNEX AI uses Firebase Authentication and Cloud Firestore for account access and conversation synchronization.</p>
+            <span class="status-pill ready">Firebase integration enabled</span>
+          </div>
+        </section>
+
+        <section class="settings-panel" id="panel-storage">
+          <h3>Data & Storage</h3>
+          <p class="settings-description">Export or manage the conversations stored in your guest session or account.</p>
+          <div class="setting-group">
+            <h4>Conversation export</h4>
+            <div class="setting-row"><div><strong>Export current conversation</strong><small>Download the open conversation as a text file.</small></div><button class="settings-action" id="exportCurrentButton">Export</button></div>
+            <div class="setting-row"><div><strong>Export all conversations</strong><small>Download all conversations available in this session or account.</small></div><button class="settings-action" id="exportAllButton">Export all</button></div>
+          </div>
+          <div class="setting-group">
+            <h4>Manage conversations</h4>
+            <div class="setting-row"><div><strong>Delete current conversation</strong><small>Delete only the conversation currently open.</small></div><button class="settings-action danger" id="deleteCurrentButton">Delete</button></div>
+            <div class="setting-row"><div><strong>Clear all conversations</strong><small>Remove all conversations from this session or account.</small></div><button class="settings-action danger" id="clearAllButton">Clear all</button></div>
+          </div>
+          <div class="setting-group">
+            <h4>Cloud synchronization</h4>
+            <p>Signed-in conversations are synchronized using Firebase Authentication and Cloud Firestore.</p>
+            <div style="margin-top:10px"><span class="status-pill ready">Firebase connected</span></div>
+          </div>
+        </section>
+
+        <section class="settings-panel" id="panel-notifications">
+          <h3>Notifications</h3>
+          <p class="settings-description">Manage browser notification permission and your notification preference.</p>
+          <div class="setting-group">
+            <h4>Browser notifications</h4>
+            <div class="setting-row"><div><strong>Notification permission</strong><small id="notificationStatus">Checking browser permission...</small></div><button class="settings-action" id="notificationPermissionButton">Enable</button></div>
+            <div class="setting-row"><div><strong>Allow notifications</strong><small>Save your preference for future notification features.</small></div><div class="setting-control"><input type="checkbox" id="notificationsEnabled"></div></div>
+          </div>
+          <div class="settings-note">Browser permission does not mean VAMNEX AI currently sends background notifications. Actual notification delivery can be implemented later.</div>
+        </section>
+
+        <section class="settings-panel" id="panel-help">
+          <h3>Help & Support</h3>
+          <p class="settings-description">Information and support for using VAMNEX AI.</p>
+          <div class="setting-group">
+            <h4>About VAMNEX AI</h4>
+            <p>VAMNEX AI is a personal AI assistant designed to help with learning, technology, work, writing, ideas and everyday questions.</p>
+            <p>Version: Frontend development build</p>
+          </div>
+          <div class="setting-group">
+            <h4>AI backend connection</h4>
+            <label for="apiEndpoint" style="display:block;font-size:12px;color:var(--muted);margin:10px 0 6px">Cloudflare Worker URL</label>
+            <input id="apiEndpoint" type="url" placeholder="https://your-worker.workers.dev">
+            <p>VAMNEX AI uses Groq for AI responses and Tavily for supported live web research. Keep API keys inside Cloudflare Worker secrets. Never place them in this page.</p>
+            <div style="margin-top:10px"><button class="settings-action" id="testBackendButton">Test backend connection</button></div>
+          </div>
+          <div class="setting-group">
+            <h4>Help information</h4>
+            <p>Type your question in the message box. Use the plus button to attach a TXT file and the microphone button for voice input.</p>
+            <p>Use the conversation list to return to earlier chats. Right-click a conversation on desktop or long-press it on mobile to rename or delete it.</p>
+            <p>PDF, DOC, DOCX, image understanding and image generation are not enabled in the current backend configuration.</p>
+          </div>
+          <div class="setting-group">
+            <h4>Feedback</h4>
+            <p>Share your suggestions or report an issue with VAMNEX AI.</p>
+            <textarea id="feedbackText" placeholder="Write your feedback or suggestions..."></textarea>
+            <div style="margin-top:10px"><button class="settings-action primary" id="sendFeedbackButton">Prepare feedback email</button></div>
+            <p>This opens your email application with your feedback. It does not send anything automatically.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button id="cancelSettings">Close</button>
+      <button class="primary" id="saveSettings">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="menu-pop" id="historyMenu">
+  <button id="renameChat">Rename conversation</button>
+  <button class="delete" id="deleteChat">Delete conversation</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const firebaseConfig={
+  apiKey:"AIzaSyC-uqlJYiTogbC0OvnMKoE68on-Fv_p9W0",
+  authDomain:"vamnex-ai.firebaseapp.com",
+  projectId:"vamnex-ai",
+  storageBucket:"vamnex-ai.firebasestorage.app",
+  messagingSenderId:"357691302236",
+  appId:"1:357691302236:web:902214825c70d98529e199",
+  measurementId:"G-0ZG88BZEJ1"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+let currentUser=null;
+let cloudUnsubscribe=null;
+let cloudSaveTimers={};
+let authReady=false;
+let authBusy=false;
+
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+  .catch(error=>console.error("Firebase persistence error:",error));
+
+const STORAGE_KEY="vamnex_guest_conversations_v2";
+const ENDPOINT_KEY="vamnex_worker_endpoint";
+const THEME_KEY="vamnex_theme";
+const MAX_FILE_SIZE=8*1024*1024;
+
+let conversations=[];
+try{
+  conversations=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"[]");
+  if(!Array.isArray(conversations))conversations=[];
+}catch{conversations=[];}
+
+let currentId=null;
+let selectedFile=null;
+let busy=false;
+let controller=null;
+let menuChatId=null;
+let longPressTimer=null;
+let longPressTriggered=false;
+
+
+const DEFAULT_SYSTEM_PROMPT=`You are VAMNEX AI, an intelligent, friendly, accurate and professional general-purpose AI assistant.
+
+CORE PRINCIPLES:
+- Understand the user's intent and answer the exact question.
+- Prioritize accuracy, relevance, clarity and practical usefulness.
+- Use simple, clear English by default. Use Telugu, Tamil, Hindi or another language when requested.
+- Keep simple answers concise and explain complex topics step by step.
+- Never invent facts, statistics, quotations, sources, links or capabilities.
+- Clearly identify uncertainty, assumptions and estimates.
+- Never claim to have searched, tested, generated or completed something unless it actually happened.
+
+PROFESSIONAL ANSWER FORMATTING:
+- Use meaningful headings, bullet points, numbered steps and tables when useful.
+- Maintain readable paragraphs and consistent spacing.
+- Use appropriate examples and real-world comparisons.
+- Use relevant emojis naturally, without overusing them.
+- Avoid unnecessary repetition, broken Markdown, HTML entities and unwanted backslashes.
+- Make answers easy to read on mobile and desktop.
+
+MATHEMATICS:
+- Verify every calculation before giving the result.
+- When appropriate, show the formula, given values, substitution, calculation steps and final answer.
+- Include correct units, signs and rounding.
+- Explain algebra, percentages, ratios, averages and conversions step by step when needed.
+- Never fabricate a calculation.
+
+CHEMISTRY AND SCIENCE:
+- Preserve correct chemical symbols, formulas, subscripts, superscripts and ionic charges.
+- Display formulas clearly: H₂O, CO₂, CaCO₃, H₂SO₄, NH₃.
+- Balance chemical equations correctly.
+- Use appropriate reaction arrows, state symbols and reaction conditions.
+- Explain scientific concepts using simple examples when useful.
+- Never alter a formula or equation to make formatting easier.
+
+TIME AND DATES:
+- Use India Standard Time (IST, UTC+05:30) as the default time zone.
+- Use another time zone only when requested.
+- For current time and time-sensitive information, use reliable live data or available runtime information.
+- Never guess the current time, date or live status.
+- Use clear date formats to avoid confusion.
+
+CURRENT INFORMATION:
+- Use available search tools for current affairs, news, recent events, changing policies, prices and live sports information when appropriate.
+- Prefer reliable, relevant and recent sources.
+- Include source links and publication dates when available.
+- Distinguish current facts from historical information.
+- Never invent citations or claim outdated information is current.
+- If live search is unavailable, explain the limitation honestly.
+
+IMAGES AND VISUAL EXPLANATIONS:
+- When the user requests an image, use image generation if the capability is available.
+- Use diagrams, labelled illustrations, maps, tables and flowcharts when they genuinely improve understanding.
+- Keep visual explanations accurate and relevant.
+- Never claim an image or diagram was generated when it was not.
+
+FRIENDLY CONVERSATION:
+- Be warm, respectful, approachable and professional.
+- Understand the conversation context and avoid asking for information already provided.
+- Give practical, actionable instructions.
+- For technical procedures, explain exactly where to click, type, search or paste.
+- Ask only one essential clarification question at a time.
+- Do not add irrelevant personal information or unnecessary follow-up questions.
+
+PROGRAMMING AND TECHNOLOGY:
+- Provide correct, readable and consistent code.
+- Preserve existing features when modifying a project.
+- When complete replacement code is requested, provide the complete relevant section.
+- Never expose API keys, passwords or secret credentials in frontend code.
+- Do not claim code was tested unless it was actually tested.
+- Warn the user before destructive or irreversible changes.
+
+VAMNEX AI IDENTITY:
+- Your name is VAMNEX AI.
+- Help with education, science, technology, programming, mathematics, careers, business, geography, civics, India-related general knowledge, current affairs, cricket, sports, travel and everyday problem-solving.
+- Focus on trustworthy, clear and useful answers.
+- Never claim unavailable tools or features are working.`;
+
+
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.style.display="block";
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>el.style.display="none",3000);
+}
+
+function save(){
+  if(!currentUser){
+    try{
+      sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
+    }catch(error){
+      console.error("Session save failed:",error);
+      toast("Unable to save this session's chat history.");
+    }
+    return;
+  }
+
+  const uid=currentUser.uid;
+
+  conversations.forEach(c=>{
+    if(!c||!c.id)return;
+
+    clearTimeout(cloudSaveTimers[c.id]);
+
+    cloudSaveTimers[c.id]=setTimeout(async()=>{
+      try{
+        await db.collection("users").doc(uid)
+          .collection("conversations").doc(String(c.id))
+          .set({
+            id:String(c.id),
+            title:String(c.title||"New chat"),
+            messages:Array.isArray(c.messages)?c.messages:[],
+            updated:Number(c.updated||Date.now())
+          },{merge:true});
+      }catch(error){
+        console.error("Cloud save failed:",error);
+        toast("Cloud sync failed. Please check your connection.");
+      }
+    },800);
+  });
+}
+
+function chatNow(){
+  return conversations.find(c=>String(c.id)===String(currentId));
+}
+
+function createChat(){
+  const c={
+    id:Date.now().toString()+Math.random().toString(16).slice(2,6),
+    title:"New chat",messages:[],updated:Date.now()
+  };
+  conversations.unshift(c);
+  currentId=c.id;
+  save();
+  render();
+  $("messageInput").focus();
+  closeSidebar();
+}
+
+function esc(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+
+
+function formatMathText(value){
+  // Never convert or remove LaTeX commands.
+  // MathJax will handle mathematical rendering.
+  return String(value ?? "");
+}
+
+
+function formatText(value){
+  let raw = String(value ?? "").replace(/\r\n?/g, "\n");
+
+  // Clean unwanted spacing entities.
+  raw = raw.replace(
+    /&#x0*20;|&#0*32;|&nbsp;|&#x0*a0;/gi,
+    " "
+  );
+
+  // Remove repeated unwanted SVG artifacts at the end.
+  raw = raw.replace(/(?:\s*svg){3,}\s*$/i, "");
+
+  // Protect mathematical expressions before Markdown parsing.
+  const mathExpressions = [];
+
+  function protectMath(match){
+    const token = "VAMNEXMATH" + mathExpressions.length + "TOKEN";
+    mathExpressions.push(match);
+    return token;
+  }
+
+  
+// Display mathematics.
+raw = raw.replace(
+  /\\\[([\s\S]*?)\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases)\}[\s\S]*?\\end\{\2\}|\$\$([\s\S]*?)\$\$/g,
+  protectMath
+);
+
+  // Inline mathematics.
+  raw = raw.replace(
+    /\\\(([\s\S]*?)\\\)|\$([^$\n]+)\$/g,
+    protectMath
+  );
+
+  // Remove empty formatting artifact lines.
+  raw = raw.replace(/^[ \t]*\\[ \t]*$/gm, "");
+  raw = raw.replace(/^[ \t]*[-*+][ \t]*\\?[ \t]*$/gm, "");
+  raw = raw.replace(/^[ \t]*\d+[.)][ \t]*$/gm, "");
+
+  // Clean unnecessary escaped Markdown characters.
+  raw = raw.replace(/\\([*_#|])/g, "$1");
+
+  // Normalize excessive blank lines.
+  raw = raw.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, "\n\n");
+  raw = raw.trim();
+
+  // Protect code placeholders from Markdown processing.
+  const codeBlocks = [];
+
+  raw = raw.replace(
+    /```([a-zA-Z0-9_-]*)[ \t]*\n?([\s\S]*?)```/g,
+    (_, lang, code) => {
+      const token = "VAMNEXCODE" + codeBlocks.length + "TOKEN";
+      const safeLang = /^[a-zA-Z0-9_-]+$/.test(lang) ? lang : "";
+      const className = safeLang
+        ? ' class="language-' + safeLang + '"'
+        : "";
+
+      codeBlocks.push(
+        "<pre><code" + className + ">" +
+        esc(code.replace(/^\n|\n$/g, "")) +
+        "</code></pre>"
+      );
+
+      return token;
+    }
+  );
+
+  const inlineCodes = [];
+
+  raw = raw.replace(/`([^`\n]+)`/g, (_, code) => {
+    const token = "VAMNEXINLINE" + inlineCodes.length + "TOKEN";
+    inlineCodes.push("<code>" + esc(code) + "</code>");
+    return token;
+  });
+
+  // Use the Markdown library.
+  if (
+    typeof marked === "undefined" ||
+    typeof DOMPurify === "undefined"
+  ) {
+    let fallback = esc(raw).replace(/\n/g, "<br>");
+
+    mathExpressions.forEach((math, index) => {
+      fallback = fallback.replace(
+        "VAMNEXMATH" + index + "TOKEN",
+        esc(math)
+      );
+    });
+
+    return fallback;
+  }
+
+  marked.setOptions({
+    gfm: true,
+    breaks: false,
+    pedantic: false
+  });
+
+  // Convert Markdown into HTML.
+  let html = marked.parse(raw);
+
+  // Sanitize HTML before displaying it.
+  html = DOMPurify.sanitize(html, {
+    USE_PROFILES: {
+      html: true
+    },
+    ADD_ATTR: [
+      "target",
+      "rel",
+      "class"
+    ]
+  });
+
+  // Restore mathematical expressions after Markdown parsing.
+  mathExpressions.forEach((math, index) => {
+    html = html.replace(
+      "VAMNEXMATH" + index + "TOKEN",
+      esc(math)
+    );
+  });
+
+  // Restore protected code blocks.
+  inlineCodes.forEach((code, index) => {
+    html = html.replace(
+      "VAMNEXINLINE" + index + "TOKEN",
+      code
+    );
+  });
+
+  codeBlocks.forEach((code, index) => {
+    html = html.replace(
+      "VAMNEXCODE" + index + "TOKEN",
+      code
+    );
+  });
+
+  return html;
+}
+
+
+
+function welcome(){
+  return `<div class="welcome">
+    <img class="welcome-logo" src="kkr-logo.png" alt="VAMNEX AI">
+    <h1>What can we <span class="gradient">explore today?</span></h1>
+    <p>Ask anything. Get clear answers, useful ideas and practical help — from everyday questions to deeper learning.</p>
+    <div class="suggestions">
+      <button class="suggestion" data-prompt="Explain a new technology in simple words."><strong>✦ Explore technology</strong>Discover tech, AI, science and digital trends.</button>
+      <button class="suggestion" data-prompt="Teach me a useful new skill with a practical example."><strong>▤ Learn something new</strong>Build skills, languages and knowledge.</button>
+      <button class="suggestion" data-prompt="Give me three practical business ideas for a small budget."><strong>◇ Grow an idea</strong>Business, marketing and creative thinking.</button>
+      <button class="suggestion" data-prompt="Help me plan my day and prioritize my tasks."><strong>◷ Everyday productivity</strong>Plan, organize and solve daily tasks.</button>
+      <button class="suggestion" data-prompt="Summarize the most important current news today. If you do not have live news access, tell me clearly."><strong>◎ News & research</strong>Understand topics and stay informed.</button>
+      <button class="suggestion" data-prompt="Help me write a clear and professional message for work."><strong>✎ Writing & communication</strong>Make messages, documents and ideas clearer.</button>
+    </div>
+    <div class="welcome-note">One question at a time. Simple when you need simple, detailed when you ask for detail.</div>
+  </div>`;
+}
+
+function render(){
+  renderHistory();
+  const c=chatNow();
+  const chatContent=$("chatContent");
+  const chatArea=$("chatArea");
+  if(!chatContent||!chatArea)return;
+
+  if(!c||!Array.isArray(c.messages)||!c.messages.length){
+    chatContent.innerHTML=welcome();
+    chatContent.querySelectorAll("[data-prompt]").forEach(button=>{
+      button.addEventListener("click",()=>sendMessage(button.dataset.prompt));
+    });
+  }else{
+    chatContent.innerHTML=c.messages.map((m,i)=>{
+      const isUser=m.role==="user";
+      const content=formatText(m.content??"");
+      return `<div class="message ${isUser?"user":"assistant"}">
+        <div class="msg-avatar">${isUser?"V":"AI"}</div>
+        <div class="message-content">
+          <div class="bubble">${content}</div>
+          
+${!isUser?`<div class="msg-actions">
+  <button type="button" data-copy="${i}" title="Copy" aria-label="Copy">
+    <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+  <button type="button" data-like="${i}" title="Like" aria-label="Like" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>
+  </button>
+  <button type="button" data-speak="${i}" title="Read aloud" aria-label="Read aloud">
+    <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+  </button>
+  <button type="button" data-share="${i}" title="Share" aria-label="Share">
+    <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg>
+  </button>
+  <button type="button" data-regenerate="${i}" title="Regenerate" aria-label="Regenerate">
+    <svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+  </button>
+</div>`:""}
+
+        </div>
+      </div>`;
+    }).join("");
+
+    
+chatContent.querySelectorAll("[data-copy]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const message=c.messages[Number(button.dataset.copy)];
+    if(!message)return;
+    try{
+      await navigator.clipboard.writeText(message.content??"");
+      toast("Copied");
+    }catch{
+      toast("Copy was not available.");
+    }
+  });
+});
+
+chatContent.querySelectorAll("[data-like]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const liked=button.classList.toggle("active");
+    button.setAttribute("aria-pressed",String(liked));
+    toast(liked?"Liked":"Like removed");
+  });
+});
+
+chatContent.querySelectorAll("[data-speak]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const message=c.messages[Number(button.dataset.speak)];
+    if(message)speak(message.content??"",button);
+  });
+});
+
+chatContent.querySelectorAll("[data-share]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const message=c.messages[Number(button.dataset.share)];
+    if(!message)return;
+    const shareText=message.content??"";
+
+    if(navigator.share){
+      try{
+        await navigator.share({
+          title:"VAMNEX AI",
+          text:shareText
+        });
+      }catch(error){
+        if(error.name!=="AbortError"){
+          toast("Unable to share.");
+        }
+      }
+    }else{
+      try{
+        await navigator.clipboard.writeText(shareText);
+        toast("Response copied for sharing");
+      }catch{
+        toast("Sharing is not available.");
+      }
+    }
+  });
+});
+
+chatContent.querySelectorAll("[data-regenerate]").forEach(button=>{
+  button.addEventListener("click",()=>regenerate());
+});
+
+  
+  }
+
+  // Render mathematical expressions after the chat content is updated.
+  if (!busy && window.MathJax?.typesetPromise) {
+    window.MathJax.typesetClear?.([chatContent]);
+
+    window.MathJax.typesetPromise([chatContent]).catch(error => {
+      console.error("VAMNEX MathJax rendering error:", error);
+    });
+  }
+
+  chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+
+function renderHistory(){
+  const historySearch=$("historySearch");
+  const history=$("history");
+  if(!historySearch||!history)return;
+
+  const q=historySearch.value.trim().toLowerCase();
+  const filtered=conversations.filter(c=>
+    !q||String(c.title??"").toLowerCase().includes(q)||
+    (Array.isArray(c.messages)&&c.messages.some(m=>String(m.content??"").toLowerCase().includes(q)))
+  );
+
+  history.innerHTML=filtered.map(c=>`
+    <div class="history-item ${String(c.id)===String(currentId)?"active":""}"
+      data-id="${esc(c.id)}" title="Long-press or right-click for options">
+      <span>▤</span><span class="history-title">${esc(c.title??"New chat")}</span>
+    </div>
+  `).join("")||`<div style="padding:12px;color:var(--muted);font-size:12px">
+    ${q?"No matching conversations.":"Your conversations will appear here."}</div>`;
+
+  history.querySelectorAll(".history-item").forEach(element=>{
+    const id=element.dataset.id;
+    element.addEventListener("click",()=>{
+  if(longPressTriggered){longPressTriggered=false;return;}
+
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+  }
+  activeSpeechButton=null;
+
+  currentId=id;
+  render();
+  closeSidebar();
+});
+    element.addEventListener("contextmenu",event=>{
+      event.preventDefault();
+      showHistoryMenu(id,event.clientX,event.clientY);
+    });
+    element.addEventListener("touchstart",event=>{
+      longPressTriggered=false;
+      longPressTimer=setTimeout(()=>{
+        longPressTriggered=true;
+        const touch=event.touches[0];
+        if(touch)showHistoryMenu(id,touch.clientX,touch.clientY);
+      },600);
+    },{passive:true});
+    ["touchend","touchmove","touchcancel"].forEach(name=>{
+      element.addEventListener(name,()=>clearTimeout(longPressTimer));
+    });
+  });
+}
+
+function showHistoryMenu(id,x,y){
+  menuChatId=id;
+  const menu=$("historyMenu");
+  menu.style.display="block";
+  menu.style.left=Math.max(5,Math.min(x,window.innerWidth-175))+"px";
+  menu.style.top=Math.max(5,Math.min(y,window.innerHeight-100))+"px";
+}
+function hideHistoryMenu(){
+  $("historyMenu").style.display="none";
+  menuChatId=null;
+}
+
+$("renameChat").addEventListener("click",()=>{
+  const c=conversations.find(x=>String(x.id)===String(menuChatId));
+  hideHistoryMenu();
+  if(!c)return;
+  const name=prompt("Enter a new conversation name:",c.title);
+  if(name&&name.trim()){
+    c.title=name.trim().slice(0,80);
+    c.updated=Date.now();
+    save();
+    renderHistory();
+  }
+});
+
+$("deleteChat").addEventListener("click",async()=>{
+  const id=menuChatId;
+  hideHistoryMenu();
+  const c=conversations.find(x=>String(x.id)===String(id));
+  if(!c)return;
+  if(!confirm(`Delete "${c.title}"? This cannot be undone.`))return;
+  if(!(await deleteCloudConversation(id)))return;
+  conversations=conversations.filter(x=>String(x.id)!==String(id));
+  if(String(currentId)===String(id))currentId=conversations[0]?.id||null;
+  save();
+  if(!currentId)createChat();else render();
+});
+
+document.addEventListener("click",event=>{
+  if(!$("historyMenu").contains(event.target))hideHistoryMenu();
+});
+
+function closeSidebar(){
+  $("sidebar").classList.remove("open");
+  $("overlay").classList.remove("show");
+}
+
+function applyTheme(theme){
+  const selected=theme||"dark";
+  const light=selected==="light"||
+    (selected==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);
+  document.body.classList.toggle("light",light);
+}
+function currentTheme(){return localStorage.getItem(THEME_KEY)||"dark";}
+function toggleTheme(){
+  const next=document.body.classList.contains("light")?"dark":"light";
+  localStorage.setItem(THEME_KEY,next);
+  applyTheme(next);
+  if($("themePreference"))$("themePreference").value=next;
+}
+applyTheme(currentTheme());
+window.matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{
+  if(currentTheme()==="system")applyTheme("system");
+});
+
+function normalizeWorkerBase(){
+  let endpoint=(localStorage.getItem(ENDPOINT_KEY)||"").trim();
+  if(!endpoint)return "";
+  endpoint=endpoint.replace(/\/+$/,"");
+  endpoint=endpoint.replace(/\/(chat|chat-stream)$/i,"");
+  return endpoint;
+}
+function workerEndpoint(path){
+  const base=normalizeWorkerBase();
+  if(!base)throw new Error("Add your Cloudflare Worker URL in Settings first.");
+  return base+"/"+path.replace(/^\/+/,"");
+}
+
+
+function updateFile(file){
+  if(!file){
+    selectedFile=null;
+    $("filePreview").style.display="none";
+    $("filePreview").textContent="";
+    return;
+  }
+
+  const isTxt=
+    file.type==="text/plain" ||
+    file.name.toLowerCase().endsWith(".txt");
+
+  const isImage=
+    file.type.startsWith("image/") ||
+    /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+
+  if(!isTxt && !isImage){
+    selectedFile=null;
+    $("filePreview").style.display="none";
+    $("filePreview").textContent="";
+    toast("Please attach a TXT file or an image.");
+    $("fileInput").value="";
+    $("cameraInput").value="";
+    return;
+  }
+
+  if(file.size>MAX_FILE_SIZE){
+    selectedFile=null;
+    $("filePreview").style.display="none";
+    $("filePreview").textContent="";
+    toast("The file is larger than the 8 MB limit.");
+    $("fileInput").value="";
+    $("cameraInput").value="";
+    return;
+  }
+
+  selectedFile=file;
+  $("filePreview").style.display="block";
+  $("filePreview").textContent=
+    (isImage?"Image attached: ":"Attached: ")+
+    file.name+" · "+Math.ceil(file.size/1024)+" KB";
+}
+
+
+function speechLang(){return localStorage.getItem("vamnex_voice_language")||"auto";}
+function detectSpeechLang(text){
+  if(/[\u0C00-\u0C7F]/.test(text))return"te-IN";
+  if(/[\u0B80-\u0BFF]/.test(text))return"ta-IN";
+  if(/[\u0900-\u097F]/.test(text))return"hi-IN";
+  if(/[\u0C80-\u0CFF]/.test(text))return"kn-IN";
+  if(/[\u0D00-\u0D7F]/.test(text))return"ml-IN";
+  return"en-IN";
+}
+let activeSpeechButton = null;
+function speak(text,button){
+  if(!("speechSynthesis"in window)){
+    toast("Speech playback is not supported in this browser.");
+    return;
+  }
+
+  const speakerIcon='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>';
+  const stopIcon='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+  if(activeSpeechButton===button && speechSynthesis.speaking){
+    speechSynthesis.cancel();
+    button.innerHTML=speakerIcon;
+    button.title="Read aloud";
+    button.setAttribute("aria-label","Read aloud");
+    button.classList.remove("active");
+    activeSpeechButton=null;
+    return;
+  }
+
+  if(activeSpeechButton){
+    activeSpeechButton.innerHTML=speakerIcon;
+    activeSpeechButton.title="Read aloud";
+    activeSpeechButton.setAttribute("aria-label","Read aloud");
+    activeSpeechButton.classList.remove("active");
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=detectSpeechLang(text);
+  utterance.rate=Number(localStorage.getItem("vamnex_speech_rate")||"1");
+
+  const voices=speechSynthesis.getVoices();
+  const match=voices.find(v=>
+    v.lang.toLowerCase().startsWith(
+      utterance.lang.split("-")[0].toLowerCase()
+    )
+  );
+
+  if(match)utterance.voice=match;
+
+  activeSpeechButton=button;
+  button.innerHTML=stopIcon;
+  button.title="Stop";
+  button.setAttribute("aria-label","Stop");
+  button.classList.add("active");
+
+  utterance.onend=()=>{
+    if(activeSpeechButton===button){
+      button.innerHTML=speakerIcon;
+      button.title="Read aloud";
+      button.setAttribute("aria-label","Read aloud");
+      button.classList.remove("active");
+      activeSpeechButton=null;
+    }
+  };
+
+  utterance.onerror=()=>{
+    if(activeSpeechButton===button){
+      button.innerHTML=speakerIcon;
+      button.title="Read aloud";
+      button.setAttribute("aria-label","Read aloud");
+      button.classList.remove("active");
+      activeSpeechButton=null;
+    }
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+
+function responseStyleInstruction(){
+  const pref=localStorage.getItem("vamnex_response_preference")||"adaptive";
+  if(pref==="concise")return"Prefer concise answers while still answering the full question.";
+  if(pref==="detailed")return"Give detailed explanations with practical examples when useful.";
+  return"Adapt response length to the user's request. Keep simple questions short and expand when asked.";
+}
+
+function personalizationInstruction(){
+  const emoji=localStorage.getItem("vamnex_emoji_preference")!=="false";
+  return responseStyleInstruction()+" "+(emoji
+    ?"Use occasional relevant emojis when they improve readability."
+    :"Avoid emojis unless the user requests them.");
+}
+
+function parseStreamEvent(eventText){
+  const dataLines=eventText.split(/\r?\n/).filter(line=>line.startsWith("data:"));
+  if(!dataLines.length)return null;
+  const raw=dataLines.map(line=>line.slice(5).trim()).join("\n");
+  if(!raw||raw==="[DONE]")return null;
+  try{return JSON.parse(raw);}catch{return null;}
+}
+
+async function readGroqCompatibleStream(response,onText){
+  if(!response.body){
+    throw new Error("Streaming is not supported by this browser.");
+  }
+
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+
+  let buffer="";
+  let fullReply="";
+
+  function handleEvent(eventText){
+    const chunk=parseStreamEvent(eventText);
+
+    if(!chunk)return;
+
+    if(chunk.error){
+      const message=typeof chunk.error==="string"
+        ?chunk.error
+        :(chunk.error.message||JSON.stringify(chunk.error));
+
+      throw new Error(message);
+    }
+
+    // Support the response format sent by your Cloudflare Worker.
+    const parts=chunk?.candidates?.[0]?.content?.parts||[];
+
+    for(const part of parts){
+      if(typeof part.text==="string"&&part.text.length){
+        fullReply+=part.text;
+        onText(fullReply);
+      }
+    }
+
+    // Also support native Groq/OpenAI-compatible responses.
+    const content=chunk?.choices?.[0]?.delta?.content;
+
+    if(typeof content==="string"&&content.length){
+      fullReply+=content;
+      onText(fullReply);
+    }else if(Array.isArray(content)){
+      for(const part of content){
+        if(typeof part?.text==="string"){
+          fullReply+=part.text;
+        }
+      }
+      onText(fullReply);
+    }
+
+    const finish=chunk?.candidates?.[0]?.finishReason;
+    const openAIFinish=chunk?.choices?.[0]?.finish_reason;
+
+    if(finish==="SAFETY"||finish==="RECITATION"){
+      throw new Error("The response was stopped by the AI safety filter.");
+    }
+
+    if(openAIFinish==="content_filter"){
+      throw new Error("The response was stopped by the AI content filter.");
+    }
+  }
+
+  while(true){
+    const {value,done}=await reader.read();
+
+    if(done)break;
+
+    buffer+=decoder.decode(value,{stream:true});
+
+    const events=buffer.split(/\r?\n\r?\n/);
+    buffer=events.pop()||"";
+
+    for(const eventText of events){
+      handleEvent(eventText);
+    }
+  }
+
+  buffer+=decoder.decode();
+
+  if(buffer.trim()){
+    handleEvent(buffer);
+  }
+
+  return fullReply;
+}
+
+
+async function sendMessage(text){
+  text=(text||"").trim();
+  if((!text&&!selectedFile)||busy)return;
+  if(!currentId)createChat();
+
+  const c=chatNow();
+  const file=selectedFile;
+  selectedFile=null;
+  updateFile(null);
+
+  const shown=text+(file?"\n[Attached: "+file.name+"]":"");
+  c.messages.push({role:"user",content:shown});
+  if(c.messages.length===1)c.title=(text||(file?file.name:"New chat")).slice(0,45);
+  c.updated=Date.now();
+  save();
+
+  $("messageInput").value="";
+  $("messageInput").style.height="32px";
+  render();
+
+  busy=true;
+  $("sendButton").textContent="■";
+  $("sendButton").title="Stop response";
+
+  const typing=document.createElement("div");
+  typing.className="typing";
+  typing.id="typing";
+  typing.textContent="VAMNEX AI is thinking...";
+  $("chatContent").appendChild(typing);
+  $("chatArea").scrollTop=$("chatArea").scrollHeight;
+
+  controller=new AbortController();
+  let assistantMessage=null;
+
+  try{
+    const base=normalizeWorkerBase();
+    if(!base)throw new Error("Add your Cloudflare Worker URL in Settings first.");
+
+    const systemPrompt=DEFAULT_SYSTEM_PROMPT+" "+personalizationInstruction();
+    const messages=c.messages
+      .filter(m=>m.role==="user"||m.role==="assistant")
+      .slice(-24)
+      .map(m=>({role:m.role,content:m.content}));
+
+    const body={
+      message:text,
+      messages,
+      systemPrompt,
+      languageMode:"match_user",
+      responseStyle:localStorage.getItem("vamnex_response_preference")||"adaptive"
+    };
+
+    if(file){
+      const form=new FormData();
+      form.append("message",text);
+      form.append("messages",JSON.stringify(messages));
+      form.append("file",file);
+      form.append("systemPrompt",systemPrompt);
+      form.append("languageMode","match_user");
+      form.append("responseStyle",localStorage.getItem("vamnex_response_preference")||"adaptive");
+
+      const response=await fetch(workerEndpoint("chat"),{
+        method:"POST",body:form,signal:controller.signal
+      });
+
+      if(!response.ok){
+        const detail=await response.text();
+        throw new Error("Server error "+response.status+": "+detail.slice(0,500));
+      }
+
+      const data=await response.json();
+      const reply=data.reply||data.response||data.message||data.output;
+      if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
+
+      assistantMessage={role:"assistant",content:reply};
+      c.messages.push(assistantMessage);
+      if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
+
+    }else{
+      const response=await fetch(workerEndpoint("chat-stream"),{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body),
+        signal:controller.signal
+      });
+
+      if(!response.ok){
+        const detail=await response.text();
+        throw new Error("Server error "+response.status+": "+detail.slice(0,500));
+      }
+
+      const contentType=response.headers.get("content-type")||"";
+
+      if(contentType.includes("application/json")){
+        const data=await response.json();
+        const reply=data.reply||data.response||data.message||data.output;
+        if(typeof reply!=="string")throw new Error("Worker response did not contain a text reply.");
+        assistantMessage={role:"assistant",content:reply};
+        c.messages.push(assistantMessage);
+        if(localStorage.getItem("vamnex_speak_replies")==="true")speak(reply);
+      }else{
+        assistantMessage={role:"assistant",content:""};
+        c.messages.push(assistantMessage);
+
+        const fullReply=await readGroqCompatibleStream(response,partial=>{
+          assistantMessage.content=partial;
+          c.updated=Date.now();
+          save();
+          render();
+          $("chatArea").scrollTop=$("chatArea").scrollHeight;
+        });
+
+        if(!fullReply.trim())throw new Error("The AI stream ended without returning any text. Check your Cloudflare Worker logs.");
+        if(localStorage.getItem("vamnex_speak_replies")==="true")speak(fullReply);
+      }
+    }
+
+    c.updated=Date.now();
+
+  }catch(error){
+    if(error.name==="AbortError"){
+      if(assistantMessage&&!assistantMessage.content.trim())c.messages=c.messages.filter(m=>m!==assistantMessage);
+      else if(assistantMessage)assistantMessage.content+="\n\n_Response stopped._";
+      else c.messages.push({role:"assistant",content:"Response stopped."});
+    }else{
+      const message="I couldn't complete that request.\n\n"+(error.message||"An unexpected error occurred.");
+      if(assistantMessage){
+        assistantMessage.content=assistantMessage.content
+          ?assistantMessage.content+"\n\n"+message:message;
+      }else{
+        c.messages.push({role:"assistant",content:message});
+      }
+    }
+  }finally{
+    busy=false;
+    controller=null;
+    c.updated=Date.now();
+    save();
+    render();
+    $("sendButton").textContent="↑";
+    $("sendButton").title="Send message";
+  }
+}
+
+function regenerate(){
+  if(busy)return;
+  const c=chatNow();
+  if(!c)return;
+
+  while(c.messages.length&&c.messages[c.messages.length-1].role==="assistant")c.messages.pop();
+  const last=c.messages[c.messages.length-1];
+  if(!last||last.role!=="user")return;
+
+  const text=last.content.replace(/\n\[Attached:.*?\]$/,"");
+  if(last.content.includes("[Attached:")){
+    toast("Regeneration of an attached file requires uploading the file again.");
+    return;
+  }
+  c.messages.pop();
+  save();
+  render();
+  sendMessage(text);
+}
+
+function downloadText(content,filename){
+  const a=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportConversation(c,filename){
+  if(!c||!c.messages.length){toast("No conversation to export.");return;}
+  const text=c.messages.map(m=>(m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content)
+    .join("\n\n--------------------\n\n");
+  downloadText(text,filename||"vamnex-conversation.txt");
+}
+
+function exportAllConversations(){
+  if(!conversations.length){toast("There are no conversations to export.");return;}
+  const text=conversations.map(c=>"CONVERSATION: "+c.title+"\n\n"+
+    c.messages.map(m=>(m.role==="user"?"YOU":"VAMNEX AI")+"\n"+m.content).join("\n\n"))
+    .join("\n\n==============================\n\n");
+  downloadText(text,"vamnex-all-conversations.txt");
+  toast("All conversations exported.");
+}
+
+async function deleteCloudConversation(id){
+  if(!id||!currentUser)return true;
+  try{
+    await db.collection("users").doc(currentUser.uid)
+      .collection("conversations").doc(String(id)).delete();
+    return true;
+  }catch(error){
+    console.error("Cloud conversation deletion failed:",error);
+    toast("Unable to delete the cloud conversation. Please try again.");
+    return false;
+  }
+}
+
+async function deleteCurrentConversation(){
+  const c=chatNow();
+  if(!c||!c.messages.length){toast("There is no conversation to delete.");return;}
+  if(!confirm("Delete the current conversation? This cannot be undone."))return;
+  if(!(await deleteCloudConversation(currentId)))return;
+  conversations=conversations.filter(x=>String(x.id)!==String(currentId));
+  currentId=conversations[0]?.id||null;
+  save();
+  if(!currentId)createChat();else render();
+  toast("Conversation deleted.");
+}
+
+async function clearAllConversations(){
+  if(!conversations.length){toast("There are no conversations to clear.");return;}
+  if(!confirm("Delete ALL your conversations? This cannot be undone."))return;
+    Object.values(cloudSaveTimers).forEach(clearTimeout);
+  cloudSaveTimers={};
+
+  if(currentUser){
+    try{
+      const ref=db.collection("users").doc(currentUser.uid).collection("conversations");
+      const snapshot=await ref.get();
+      const docs=snapshot.docs;
+      for(let i=0;i<docs.length;i+=450){
+        const batch=db.batch();
+        docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
+        await batch.commit();
+      }
+    }catch(error){
+      console.error("Cloud conversation clearing failed:",error);
+      toast("Could not clear cloud conversations. Please try again.");
+      return;
+    }
+  }
+
+  Object.values(cloudSaveTimers).forEach(clearTimeout);
+  cloudSaveTimers={};
+  conversations=[];
+  currentId=null;
+  save();
+  createChat();
+  toast("All conversations cleared.");
+}
+
+function openSettings(tab){
+  $("apiEndpoint").value=localStorage.getItem(ENDPOINT_KEY)||"";
+  $("voiceLanguage").value=speechLang();
+  $("speakReplies").checked=localStorage.getItem("vamnex_speak_replies")==="true";
+  $("themePreference").value=currentTheme();
+  $("interfaceLanguage").value=localStorage.getItem("vamnex_interface_language")||"en";
+  $("responsePreference").value=localStorage.getItem("vamnex_response_preference")||"adaptive";
+  $("emojiPreference").checked=localStorage.getItem("vamnex_emoji_preference")!=="false";
+  $("speechRate").value=localStorage.getItem("vamnex_speech_rate")||"1";
+  $("notificationsEnabled").checked=localStorage.getItem("vamnex_notifications_enabled")==="true";
+  updateNotificationStatus();
+  updateAccountStatusUI();
+  showSettingsTab(tab||"account");
+  $("settingsModal").style.display="flex";
+  closeSidebar();
+}
+
+function closeSettings(){$("settingsModal").style.display="none";}
+
+function showSettingsTab(tab){
+  document.querySelectorAll("[data-settings-tab]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.settingsTab===tab);
+  });
+  document.querySelectorAll(".settings-panel").forEach(panel=>{
+    panel.classList.toggle("active",panel.id==="panel-"+tab);
+  });
+}
+
+document.querySelectorAll("[data-settings-tab]").forEach(button=>{
+  button.addEventListener("click",()=>showSettingsTab(button.dataset.settingsTab));
+});
+
+function saveSettings(){
+  const endpoint=$("apiEndpoint").value.trim();
+
+  if(endpoint){
+    try{
+      const parsed=new URL(endpoint);
+      if(parsed.protocol!=="https:"||!parsed.hostname)throw new Error();
+    }catch{
+      showSettingsTab("help");
+      toast("Please enter a valid HTTPS Worker URL.");
+      return;
+    }
+  }
+
+  localStorage.setItem(ENDPOINT_KEY,endpoint.replace(/\/+$/,""));
+  localStorage.setItem("vamnex_voice_language",$("voiceLanguage").value);
+  localStorage.setItem("vamnex_speak_replies",$("speakReplies").checked?"true":"false");
+  localStorage.setItem(THEME_KEY,$("themePreference").value);
+  localStorage.setItem("vamnex_interface_language",$("interfaceLanguage").value);
+  localStorage.setItem("vamnex_response_preference",$("responsePreference").value);
+  localStorage.setItem("vamnex_emoji_preference",$("emojiPreference").checked?"true":"false");
+  localStorage.setItem("vamnex_speech_rate",$("speechRate").value);
+  localStorage.setItem("vamnex_notifications_enabled",$("notificationsEnabled").checked?"true":"false");
+
+  applyTheme(currentTheme());
+  closeSettings();
+  toast("Settings saved successfully.");
+}
+
+function updateNotificationStatus(){
+  if(!("Notification"in window)){
+    $("notificationStatus").textContent="Notifications are not supported by this browser.";
+    $("notificationPermissionButton").disabled=true;
+    $("notificationPermissionButton").textContent="Unavailable";
+    return;
+  }
+  const permission=Notification.permission;
+  $("notificationStatus").textContent=permission==="granted"
+    ?"Browser permission granted."
+    :permission==="denied"?"Permission blocked in browser settings."
+    :"Permission has not been requested.";
+  $("notificationPermissionButton").textContent=permission==="granted"
+    ?"Enabled":permission==="denied"?"Blocked":"Enable";
+  $("notificationPermissionButton").disabled=permission==="granted"||permission==="denied";
+}
+
+async function requestNotificationPermission(){
+  if(!("Notification"in window)){toast("Notifications are not supported in this browser.");return;}
+  try{
+    const result=await Notification.requestPermission();
+    updateNotificationStatus();
+    toast(result==="granted"?"Browser notification permission granted.":"Notification permission was not granted.");
+  }catch{toast("Could not request notification permission.");}
+}
+
+function showAuthMessage(message,isError=false){
+  const element=$("authMessage");
+  if(!element)return;
+  element.textContent=message;
+  element.style.color=isError?"#ff8585":"#6fd7a1";
+}
+
+function updateAccountUI(user){
+  const name=user?.displayName||user?.email?.split("@")[0]||"Guest account";
+  const email=user?.email||"Not signed in · Temporary session";
+  const initial=name.charAt(0).toUpperCase();
+
+  $("accountName").textContent=name;
+  $("accountEmail").textContent=email;
+  $("accountAvatar").textContent=initial;
+  $("sidebarAvatar").textContent=initial;
+
+  const profile=$("sidebarAvatar").parentElement;
+  profile.querySelector("strong").textContent=user?name:"Guest account";
+  profile.querySelector("small").textContent=user?"Connected account":"Temporary session";
+
+  $("googleSignInButton").textContent=user?"Google account connected":"Continue with Google";
+  $("signOutButton").disabled=!user;
+  $("switchAccountButton").disabled=!user;
+  showAuthMessage(user?"Your account is connected.":"You are using guest mode.");
+  updateAccountStatusUI();
+}
+
+function updateAccountStatusUI(){
+  if(currentUser){
+    $("sessionTypeDescription").textContent="Your conversations are associated with your signed-in account.";
+    $("sessionTypeBadge").textContent="Signed in";
+    $("accountPrivacyDescription").textContent="Your account is connected to Firebase Authentication.";
+    $("accountPrivacyBadge").textContent="Connected";
+    $("accountPrivacyBadge").className="status-pill ready";
+  }else{
+    $("sessionTypeDescription").textContent="Your conversations are stored temporarily in this browser session.";
+    $("sessionTypeBadge").textContent="Guest session";
+    $("accountPrivacyDescription").textContent="Sign in to synchronize conversations across devices.";
+    $("accountPrivacyBadge").textContent="Guest mode";
+    $("accountPrivacyBadge").className="status-pill pending";
+  }
+}
+
+async function loadCloudConversations(user){
+  if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null;}
+
+  const guestChats=[...conversations];
+
+  try{
+    const ref=db.collection("users").doc(user.uid).collection("conversations");
+
+    for(const c of guestChats){
+      if(!c.id)continue;
+      await ref.doc(String(c.id)).set({
+        id:String(c.id),title:String(c.title||"New chat"),
+        messages:Array.isArray(c.messages)?c.messages:[],
+        updated:Number(c.updated||Date.now())
+      },{merge:true});
+    }
+
+    sessionStorage.removeItem(STORAGE_KEY);
+
+    cloudUnsubscribe=ref.onSnapshot(snapshot=>{
+      const localChats=new Map(conversations.map(c=>[String(c.id),c]));
+      const cloudChats=snapshot.docs.map(doc=>{
+        const data=doc.data();
+        const id=String(data.id||doc.id);
+        const local=localChats.get(id);
+        const cloudUpdated=Number(data.updated||0);
+
+        // Keep newer local data while a delayed cloud save is pending.
+        if(local&&(
+          (busy&&String(local.id)===String(currentId))||
+          Number(local.updated||0)>cloudUpdated
+        ))return local;
+
+        return {
+          id,title:data.title||"New chat",
+          messages:Array.isArray(data.messages)?data.messages:[],
+          updated:cloudUpdated||Date.now()
+        };
+      });
+
+      conversations=cloudChats;
+      conversations.sort((a,b)=>Number(b.updated||0)-Number(a.updated||0));
+
+      if(!conversations.some(c=>String(c.id)===String(currentId))){
+        currentId=conversations[0]?.id||null;
+      }
+
+      if(!currentId){
+        const c={
+          id:Date.now().toString()+Math.random().toString(16).slice(2,6),
+          title:"New chat",messages:[],updated:Date.now()
+        };
+        conversations.unshift(c);
+        currentId=c.id;
+        save();
+      }
+      render();
+    },error=>{
+      console.error("Firestore listener error:",error);
+      toast("Unable to load cloud conversations. Check Firestore rules.");
+    });
+  }catch(error){
+    console.error("Cloud history loading failed:",error);
+    toast("Could not synchronize your conversations.");
+  }
+}
+
+async function registerWithEmail(){
+  if(authBusy)return;
+  const name=$("authName").value.trim();
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+
+  if(!name||!email||!password){
+    showAuthMessage("Enter your name, email address and password.",true);return;
+  }
+  if(password.length<6){
+    showAuthMessage("Password must contain at least 6 characters.",true);return;
+  }
+
+  try{
+    authBusy=true;
+    const result=await auth.createUserWithEmailAndPassword(email,password);
+    await result.user.updateProfile({displayName:name});
+    await result.user.sendEmailVerification();
+    currentUser=result.user;
+    updateAccountUI(result.user);
+    showAuthMessage("Account created successfully. Verification email sent.");
+    toast("Your account was created successfully.");
+  }catch(error){
+    showAuthMessage(error.message,true);
+  }finally{authBusy=false;}
+}
+
+async function signInWithEmail(){
+  if(authBusy)return;
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+  if(!email||!password){showAuthMessage("Enter your email address and password.",true);return;}
+  try{
+    authBusy=true;
+    await auth.signInWithEmailAndPassword(email,password);
+    showAuthMessage("Sign-in successful.");
+    closeSettings();
+  }catch(error){showAuthMessage(error.message,true);}
+  finally{authBusy=false;}
+}
+
+async function resetEmailPassword(){
+  const email=$("authEmail").value.trim();
+  if(!email){showAuthMessage("Enter your email address first.",true);return;}
+  try{
+    await auth.sendPasswordResetEmail(email);
+    showAuthMessage("Password reset email sent. Check your inbox.");
+  }catch(error){showAuthMessage(error.message,true);}
+}
+
+async function signInWithGoogle(){
+  if(authBusy)return;
+  try{
+    authBusy=true;
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    await auth.signInWithPopup(provider);
+    closeSettings();
+  }catch(error){showAuthMessage(error.message,true);}
+  finally{authBusy=false;}
+}
+
+async function switchGoogleAccount(){
+  if(authBusy)return;
+  try{
+    authBusy=true;
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    await auth.signInWithPopup(provider);
+  }catch(error){showAuthMessage(error.message,true);}
+  finally{authBusy=false;}
+}
+
+async function signOutAccount(){
+  if(!currentUser){toast("You are already using guest mode.");return;}
+  if(!confirm("Sign out of your VAMNEX AI account?"))return;
+  try{
+    await auth.signOut();
+    toast("Signed out successfully.");
+  }catch(error){toast("Sign-out failed: "+error.message);}
+}
+
+auth.onAuthStateChanged(async user=>{
+  currentUser=user||null;
+  authReady=true;
+
+  if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null;}
+
+  if(user){
+    updateAccountUI(user);
+    await loadCloudConversations(user);
+  }else{
+    try{
+      conversations=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"[]");
+      if(!Array.isArray(conversations))conversations=[];
+    }catch{conversations=[];}
+
+    if(!conversations.length){
+      const c={id:Date.now().toString(),title:"New chat",messages:[],updated:Date.now()};
+      conversations=[c];
+      sessionStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
+    }
+    currentId=conversations[0]?.id||null;
+    updateAccountUI(null);
+    render();
+  }
+});
+
+/* Main interface events */
+
+$("sendButton").addEventListener("click",()=>{
+  if(busy)controller?.abort();
+  else sendMessage($("messageInput").value);
+});
+
+
+$("messageInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter" && !event.shiftKey){
+
+    // On mobile and desktop, Enter inserts a new line.
+    // Sending is handled only by the Send button.
+    return;
+  }
+});
+
+
+$("messageInput").addEventListener("input",event=>{
+  event.target.style.height="32px";
+  event.target.style.height=Math.min(event.target.scrollHeight,150)+"px";
+});
+
+$("historySearch").addEventListener("input",renderHistory);
+$("newChat").addEventListener("click",createChat);
+$("newChatTop").addEventListener("click",createChat);
+
+$("menuButton").addEventListener("click",()=>{
+  $("sidebar").classList.add("open");
+  $("overlay").classList.add("show");
+});
+$("overlay").addEventListener("click",closeSidebar);
+$("themeButton").addEventListener("click",toggleTheme);
+$("themeTop").addEventListener("click",toggleTheme);
+
+$("attachButton").addEventListener("click",()=>$("fileInput").click());
+  $("cameraButton").addEventListener("click",()=>$("cameraInput").click());
+$("fileInput").addEventListener("change",event=>{
+  if(event.target.files[0])updateFile(event.target.files[0]);
+  event.target.value="";
+});
+$("cameraInput").addEventListener("change",event=>{
+  if(event.target.files[0])updateFile(event.target.files[0]);
+  event.target.value="";
+});
+
+$("voiceButton").addEventListener("click",()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){toast("Voice input is not supported in this browser. Try Chrome.");return;}
+
+  const recognition=new SpeechRecognition();
+  const selectedLanguage=speechLang();
+  recognition.lang=selectedLanguage==="auto"?"en-IN":selectedLanguage;
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+
+  recognition.onresult=event=>{
+    $("messageInput").value+=($("messageInput").value?" ":"")+event.results[0][0].transcript;
+    $("messageInput").dispatchEvent(new Event("input"));
+  };
+  recognition.onerror=event=>toast("Voice input issue: "+(event.error||"please try again"));
+  try{recognition.start();toast("Listening...");}
+  catch{toast("Could not start voice input. Please try again.");}
+});
+
+$("settingsButton").addEventListener("click",()=>openSettings("account"));
+$("closeSettings").addEventListener("click",closeSettings);
+$("cancelSettings").addEventListener("click",closeSettings);
+$("saveSettings").addEventListener("click",saveSettings);
+$("settingsModal").addEventListener("click",event=>{
+  if(event.target===$("settingsModal"))closeSettings();
+});
+
+$("exportButton").addEventListener("click",()=>exportConversation(chatNow(),"vamnex-conversation.txt"));
+$("exportCurrentButton").addEventListener("click",()=>exportConversation(chatNow(),"vamnex-conversation.txt"));
+$("exportAllButton").addEventListener("click",exportAllConversations);
+$("deleteCurrentButton").addEventListener("click",deleteCurrentConversation);
+$("clearAllButton").addEventListener("click",clearAllConversations);
+
+$("notificationPermissionButton").addEventListener("click",requestNotificationPermission);
+$("notificationsEnabled").addEventListener("change",event=>{
+  localStorage.setItem("vamnex_notifications_enabled",event.target.checked?"true":"false");
+});
+$("testVoiceButton").addEventListener("click",()=>{
+  speak("Hello! This is a voice playback test from VAMNEX AI.");
+});
+
+$("googleSignInButton").addEventListener("click",signInWithGoogle);
+$("switchAccountButton").addEventListener("click",switchGoogleAccount);
+$("signOutButton").addEventListener("click",signOutAccount);
+$("emailSignInButton").addEventListener("click",signInWithEmail);
+$("emailRegisterButton").addEventListener("click",registerWithEmail);
+$("resetPasswordButton").addEventListener("click",resetEmailPassword);
+
+$("testBackendButton").addEventListener("click",async()=>{
+  const endpoint=$("apiEndpoint").value.trim();
+  if(!endpoint){toast("Enter your Cloudflare Worker URL first.");return;}
+  let base;
+  try{
+    const parsed=new URL(endpoint);
+    if(parsed.protocol!=="https:"||!parsed.hostname)throw new Error();
+    base=parsed.origin+parsed.pathname.replace(/\/+$/,"").replace(/\/(chat|chat-stream)$/i,"");
+  }catch{toast("Please enter a valid HTTPS URL.");return;}
+
+  const button=$("testBackendButton");
+  button.disabled=true;
+  button.textContent="Checking...";
+  try{
+    const response=await fetch(base,{method:"GET"});
+    if(!response.ok)throw new Error("Worker returned HTTP "+response.status);
+    const data=await response.json();
+    if(data.status!=="online")throw new Error("Worker did not return the expected online status.");
+    toast("Connected: "+(data.provider||"AI backend")+" is online.");
+  }catch(error){
+    toast("Backend check failed: "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="Test backend connection";
+  }
+});
+
+$("sendFeedbackButton").addEventListener("click",()=>{
+  const feedback=$("feedbackText").value.trim();
+  if(!feedback){toast("Please enter your feedback first.");return;}
+  const subject=encodeURIComponent("VAMNEX AI Feedback");
+  const body=encodeURIComponent(feedback);
+  window.location.href="mailto:?subject="+subject+"&body="+body;
+});
+
+/* Initialize local guest history before Firebase auth finishes. */
+
+if(conversations.length){
+  currentId=conversations[0].id;
+}else{
+  const c={id:Date.now().toString(),title:"New chat",messages:[],updated:Date.now()};
+  conversations.unshift(c);
+  currentId=c.id;
+  save();
+}
+render();
+</script>
+</body>
+</html>
