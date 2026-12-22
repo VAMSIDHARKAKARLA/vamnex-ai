@@ -1013,13 +1013,22 @@ window.MathJax = {
           <div class="file-preview" id="filePreview"></div>
           <textarea id="messageInput" rows="1" placeholder="Message VAMNEX AI..."></textarea>
           <div class="composer-bottom">
-            <div class="composer-tools">
-              <button class="composer-btn attach-btn" id="attachButton" title="Attach TXT files">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M12 5v14M5 12h14"/>
-                </svg>
-              </button>
-            </div>
+            
+<div class="composer-tools">
+  <button class="composer-btn attach-btn" id="attachButton" title="Attach TXT files">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+
+  <button class="composer-btn camera-btn" id="cameraButton" title="Take a photo or choose from gallery">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+      <circle cx="12" cy="13" r="3"/>
+    </svg>
+  </button>
+</div>
+
             <div class="composer-actions">
               <button class="composer-btn voice-btn" id="voiceButton" title="Speak your message">
                 <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1034,7 +1043,13 @@ window.MathJax = {
         <div class="footer-note">VAMNEX AI can help with ideas, learning, work and everyday questions.</div>
       </div>
       <input type="file" id="fileInput" accept=".txt,text/plain">
-      <input type="file" id="cameraInput" accept=".txt,text/plain">
+
+<input
+  type="file"
+  id="cameraInput"
+  accept="image/*"
+  style="display:none;"
+>
     </div>
   </main>
 </div>
@@ -1840,6 +1855,7 @@ function workerEndpoint(path){
   return base+"/"+path.replace(/^\/+/,"");
 }
 
+
 function updateFile(file){
   if(!file){
     selectedFile=null;
@@ -1847,29 +1863,42 @@ function updateFile(file){
     $("filePreview").textContent="";
     return;
   }
-  const isTxt=file.type==="text/plain"||file.name.toLowerCase().endsWith(".txt");
-  if(!isTxt){
-  selectedFile=null;
-  $("filePreview").style.display="none";
-  $("filePreview").textContent="";
-  toast("Currently, only TXT files are supported.");
-  $("fileInput").value="";
-  $("cameraInput").value="";
-  return;
-}
+
+  const isTxt=
+    file.type==="text/plain" ||
+    file.name.toLowerCase().endsWith(".txt");
+
+  const isImage=
+    file.type.startsWith("image/") ||
+    /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+
+  if(!isTxt && !isImage){
+    selectedFile=null;
+    $("filePreview").style.display="none";
+    $("filePreview").textContent="";
+    toast("Please attach a TXT file or an image.");
+    $("fileInput").value="";
+    $("cameraInput").value="";
+    return;
+  }
+
   if(file.size>MAX_FILE_SIZE){
-  selectedFile=null;
-  $("filePreview").style.display="none";
-  $("filePreview").textContent="";
-  toast("The file is larger than the 8 MB limit.");
-  $("fileInput").value="";
-  $("cameraInput").value="";
-  return;
-}
+    selectedFile=null;
+    $("filePreview").style.display="none";
+    $("filePreview").textContent="";
+    toast("The file is larger than the 8 MB limit.");
+    $("fileInput").value="";
+    $("cameraInput").value="";
+    return;
+  }
+
   selectedFile=file;
   $("filePreview").style.display="block";
-  $("filePreview").textContent="Attached: "+file.name+" · "+Math.ceil(file.size/1024)+" KB";
+  $("filePreview").textContent=
+    (isImage?"Image attached: ":"Attached: ")+
+    file.name+" · "+Math.ceil(file.size/1024)+" KB";
 }
+
 
 function speechLang(){return localStorage.getItem("vamnex_voice_language")||"auto";}
 function detectSpeechLang(text){
@@ -2647,6 +2676,7 @@ $("themeButton").addEventListener("click",toggleTheme);
 $("themeTop").addEventListener("click",toggleTheme);
 
 $("attachButton").addEventListener("click",()=>$("fileInput").click());
+  $("cameraButton").addEventListener("click",()=>$("cameraInput").click());
 $("fileInput").addEventListener("change",event=>{
   if(event.target.files[0])updateFile(event.target.files[0]);
   event.target.value="";
