@@ -481,7 +481,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 #messageInput::placeholder{color:var(--muted)}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
-.composer-tools{display:flex;align-items:center;gap:8px}
+.composer-tools{
+  display:flex;
+  align-items:center;
+  flex-direction:row;
+  gap:8px;
+  flex-shrink:0;
+}
 .composer-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 .composer-btn{
   width:35px;height:35px;border-radius:10px;border:0;
