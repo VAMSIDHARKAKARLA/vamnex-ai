@@ -943,6 +943,35 @@ select{
   }
 }
 
+/* VAMNEX AI - History Delete Button */
+.history-delete {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #ff5c65;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.history-item:hover .history-delete {
+  opacity: 1;
+}
+
+.history-delete:hover {
+  background: rgba(255, 80, 90, 0.15);
+}
+
+@media (hover: none) {
+  .history-delete {
+    opacity: 1;
+  }
+}
+
 </style>
   <!-- Markdown rendering -->
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -1741,56 +1770,92 @@ chatContent.querySelectorAll("[data-regenerate]").forEach(button=>{
 }
 
 
-function renderHistory(){
-  const historySearch=$("historySearch");
-  const history=$("history");
-  if(!historySearch||!history)return;
 
-  const q=historySearch.value.trim().toLowerCase();
-  const filtered=conversations.filter(c=>
-    !q||String(c.title??"").toLowerCase().includes(q)||
-    (Array.isArray(c.messages)&&c.messages.some(m=>String(m.content??"").toLowerCase().includes(q)))
+function renderHistory(){
+  const historySearch = $("historySearch");
+  const history = $("history");
+  if(!historySearch || !history) return;
+
+  const q = historySearch.value.trim().toLowerCase();
+
+  const filtered = conversations.filter(c =>
+    !q ||
+    String(c.title ?? "").toLowerCase().includes(q) ||
+    (Array.isArray(c.messages) && c.messages.some(m =>
+      String(m.content ?? "").toLowerCase().includes(q)
+    ))
   );
 
-  history.innerHTML=filtered.map(c=>`
+  history.innerHTML = filtered.map(c => `
     <div class="history-item ${String(c.id)===String(currentId)?"active":""}"
-      data-id="${esc(c.id)}" title="Long-press or right-click for options">
-      <span>▤</span><span class="history-title">${esc(c.title??"New chat")}</span>
+      data-id="${esc(c.id)}"
+      title="Long-press to rename">
+
+      <span>▤</span>
+      <span class="history-title">${esc(c.title ?? "New chat")}</span>
+
+      <button class="history-delete"
+        data-delete-id="${esc(c.id)}"
+        title="Delete conversation"
+        aria-label="Delete conversation">×</button>
     </div>
-  `).join("")||`<div style="padding:12px;color:var(--muted);font-size:12px">
-    ${q?"No matching conversations.":"Your conversations will appear here."}</div>`;
+  `).join("") || `
+    <div style="padding:12px;color:var(--muted);font-size:12px">
+      ${q ? "No matching conversations." : "Your conversations will appear here."}
+    </div>`;
 
-  history.querySelectorAll(".history-item").forEach(element=>{
-    const id=element.dataset.id;
-    element.addEventListener("click",()=>{
-  if(longPressTriggered){longPressTriggered=false;return;}
+  history.querySelectorAll(".history-item").forEach(element => {
+    const id = element.dataset.id;
 
-  if("speechSynthesis" in window){
-    speechSynthesis.cancel();
-  }
-  activeSpeechButton=null;
+    // Open conversation
+    element.addEventListener("click", event => {
+      if(event.target.closest(".history-delete")) return;
 
-  currentId=id;
-  render();
-  closeSidebar();
-});
-    element.addEventListener("contextmenu",event=>{
-      event.preventDefault();
-      showHistoryMenu(id,event.clientX,event.clientY);
+      if(longPressTriggered){
+        longPressTriggered = false;
+        return;
+      }
+
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      activeSpeechButton = null;
+
+      currentId = id;
+      render();
+      closeSidebar();
     });
-    element.addEventListener("touchstart",event=>{
-      longPressTriggered=false;
-      longPressTimer=setTimeout(()=>{
-        longPressTriggered=true;
-        const touch=event.touches[0];
-        if(touch)showHistoryMenu(id,touch.clientX,touch.clientY);
-      },600);
-    },{passive:true});
-    ["touchend","touchmove","touchcancel"].forEach(name=>{
-      element.addEventListener(name,()=>clearTimeout(longPressTimer));
+
+    // Delete conversation immediately
+    element.querySelector(".history-delete")?.addEventListener("click", async event => {
+      event.stopPropagation();
+
+      const conversation = conversations.find(c => String(c.id) === String(id));
+      if(!conversation) return;
+
+      deleteConversationById(id);
+    });
+
+    // Right-click: rename menu
+    element.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      showHistoryMenu(id, event.clientX, event.clientY);
+    });
+
+    // Mobile long-press: rename menu
+    element.addEventListener("touchstart", event => {
+      longPressTriggered = false;
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        const touch = event.touches[0];
+        if(touch) showHistoryMenu(id, touch.clientX, touch.clientY);
+      }, 600);
+    }, {passive:true});
+
+    ["touchend","touchmove","touchcancel"].forEach(name => {
+      element.addEventListener(name, () => clearTimeout(longPressTimer));
     });
   });
 }
+
 
 function showHistoryMenu(id,x,y){
   menuChatId=id;
@@ -1817,18 +1882,31 @@ $("renameChat").addEventListener("click",()=>{
   }
 });
 
-$("deleteChat").addEventListener("click",async()=>{
-  const id=menuChatId;
-  hideHistoryMenu();
-  const c=conversations.find(x=>String(x.id)===String(id));
-  if(!c)return;
-  if(!confirm(`Delete "${c.title}"? This cannot be undone.`))return;
-  if(!(await deleteCloudConversation(id)))return;
-  conversations=conversations.filter(x=>String(x.id)!==String(id));
-  if(String(currentId)===String(id))currentId=conversations[0]?.id||null;
+
+async function deleteConversationById(id){
+  const c = conversations.find(x => String(x.id) === String(id));
+  if(!c) return;
+
+  // Delete directly from Firebase
+  if(!(await deleteCloudConversation(id))) return;
+
+  conversations = conversations.filter(
+    x => String(x.id) !== String(id)
+  );
+
+  if(String(currentId) === String(id)){
+    currentId = conversations[0]?.id || null;
+  }
+
   save();
-  if(!currentId)createChat();else render();
-});
+
+  if(!currentId){
+    createChat();
+  } else {
+    render();
+  }
+}
+
 
 document.addEventListener("click",event=>{
   if(!$("historyMenu").contains(event.target))hideHistoryMenu();
