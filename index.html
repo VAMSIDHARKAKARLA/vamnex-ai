@@ -944,26 +944,28 @@ select{
 }
 
 /* VAMNEX AI - History Delete Button */
+
 .history-delete {
   margin-left: auto;
   border: none;
   background: transparent;
-  color: #ff5c65;
-  font-size: 22px;
+  color: var(--muted);
+  font-size: 21px;
   line-height: 1;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
   opacity: 0;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .history-item:hover .history-delete {
   opacity: 1;
+  color: #ff6b72;
 }
 
 .history-delete:hover {
-  background: rgba(255, 80, 90, 0.15);
+  background: rgba(255, 80, 90, 0.12);
 }
 
 @media (hover: none) {
@@ -971,6 +973,7 @@ select{
     opacity: 1;
   }
 }
+
 
 </style>
   <!-- Markdown rendering -->
@@ -2558,22 +2561,117 @@ function updateAccountStatusUI(){
   }
 }
 
+
 async function loadCloudConversations(user){
-  if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null;}
+  if(cloudUnsubscribe){
+    cloudUnsubscribe();
+    cloudUnsubscribe=null;
+  }
 
   const guestChats=[...conversations];
 
   try{
-    const ref=db.collection("users").doc(user.uid).collection("conversations");
+    const ref=db.collection("users")
+      .doc(user.uid)
+      .collection("conversations");
 
-    for(const c of guestChats){
-      if(!c.id)continue;
-      await ref.doc(String(c.id)).set({
-        id:String(c.id),title:String(c.title||"New chat"),
-        messages:Array.isArray(c.messages)?c.messages:[],
-        updated:Number(c.updated||Date.now())
-      },{merge:true});
-    }
+    // Start Firebase listener immediately
+    let firstSnapshot=true;
+
+    cloudUnsubscribe=ref.onSnapshot(snapshot=>{
+
+      const localChats=new Map(
+        conversations.map(c=>[String(c.id),c])
+      );
+
+      const cloudChats=snapshot.docs.map(doc=>{
+        const data=doc.data();
+        const id=String(data.id||doc.id);
+        const local=localChats.get(id);
+        const cloudUpdated=Number(data.updated||0);
+
+        if(local&&(
+          (busy&&String(local.id)===String(currentId))||
+          Number(local.updated||0)>cloudUpdated
+        )){
+          return local;
+        }
+
+        return {
+          id,
+          title:data.title||"New chat",
+          messages:Array.isArray(data.messages)?data.messages:[],
+          updated:cloudUpdated||Date.now()
+        };
+      });
+
+      // Preserve local conversations during initial synchronization
+      if(firstSnapshot){
+        const cloudIds=new Set(
+          cloudChats.map(c=>String(c.id))
+        );
+
+        guestChats.forEach(local=>{
+          if(local.id&&!cloudIds.has(String(local.id))){
+            cloudChats.push(local);
+          }
+        });
+
+        firstSnapshot=false;
+      }
+
+      conversations=cloudChats;
+
+      conversations.sort(
+        (a,b)=>Number(b.updated||0)-Number(a.updated||0)
+      );
+
+      if(!conversations.some(c=>String(c.id)===String(currentId))){
+        currentId=conversations[0]?.id||null;
+      }
+
+      if(!currentId){
+        const c={
+          id:Date.now().toString()+Math.random().toString(16).slice(2,6),
+          title:"New chat",
+          messages:[],
+          updated:Date.now()
+        };
+
+        conversations.unshift(c);
+        currentId=c.id;
+        save();
+      }
+
+      render();
+
+    },error=>{
+      console.error("Firestore listener error:",error);
+      toast("Unable to load cloud conversations. Check Firestore rules.");
+    });
+
+    // Upload guest conversations in parallel
+    Promise.all(
+      guestChats.filter(c=>c.id).map(c=>
+        ref.doc(String(c.id)).set({
+          id:String(c.id),
+          title:String(c.title||"New chat"),
+          messages:Array.isArray(c.messages)?c.messages:[],
+          updated:Number(c.updated||Date.now())
+        },{merge:true})
+      )
+    ).then(()=>{
+      sessionStorage.removeItem(STORAGE_KEY);
+    }).catch(error=>{
+      console.error("Guest conversation migration failed:",error);
+    });
+
+  }catch(error){
+    console.error("Cloud history loading failed:",error);
+    toast("Could not synchronize your conversations.");
+  }
+}
+
 
     sessionStorage.removeItem(STORAGE_KEY);
 
